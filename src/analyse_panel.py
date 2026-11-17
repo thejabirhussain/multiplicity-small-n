@@ -1,4 +1,4 @@
-"""Across-dataset test on the 33-dataset panel, top-k rules only.
+"""Across-dataset test on the 32-dataset panel, top-k rules only.
 
 Set size is held fixed by the top-k rule, so ambiguity is comparable across
 training sizes. Draws are averaged within each (dataset, size, rule) cell
@@ -15,8 +15,9 @@ from scipy.stats import spearmanr, wilcoxon
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 
-# auto_price and autoPrice are the same OpenML data under two names; the
-# signature guard missed it because one-hot encoding gave different widths.
+# auto_price and autoPrice are the same OpenML data under two names. The
+# signature guard in panel.py already excludes autoPrice, so it is absent from
+# the panel; it is named here only to make the exclusion explicit.
 # parkinsons and sonar already appear in the seven-dataset study.
 DROP = {"autoPrice", "parkinsons", "sonar"}
 

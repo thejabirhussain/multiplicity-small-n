@@ -1,0 +1,428 @@
+\documentclass[11pt]{article}
+
+% ---------------------------------------------------------------------------
+% Build switch.  \anonfalse = named preprint.
+%                \anontrue  = anonymised build for double-blind review.
+% ---------------------------------------------------------------------------
+\newif\ifanon
+\anonfalse
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{authblk}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress,square]{natbib}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.12}
+
+\title{\vspace{-1.5em}\bfseries Predictive multiplicity grows as the training set
+shrinks,\\ but only when the size of the near-optimal set is held fixed}
+
+\ifanon
+  \author[ ]{}
+  \affil[ ]{\small Author details withheld for double-blind review}
+\else
+  \author[ ]{Mohammed Jabir Hussain Shaik}
+  \affil[ ]{\small School of Electronics, Electrical Engineering and Computer Science\\
+  Queen's University Belfast, United Kingdom\\
+  \texttt{mshaik01@qub.ac.uk}}
+\fi
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Two models that score the same can still disagree about which individuals they flag.
+That disagreement is predictive multiplicity, and it is almost always measured at a single
+sample size. We ask what it does as a function of $n$, because clinical prediction models are
+routinely developed on a few hundred patients. Across 30 public tabular datasets, with the
+size of the near-optimal set held fixed by a top-$k$ rule, ambiguity is higher at the smallest
+training size than at the largest in 28 of 30 datasets (top-3: mean difference $+0.037$,
+Wilcoxon signed-rank $p = 4.7 \times 10^{-7}$, median Spearman $\rho$ against $n$ of $-0.935$;
+top-5: $+0.060$, $p = 5.7 \times 10^{-7}$). Discrepancy behaves the same way. At the smallest
+training sizes the median dataset has 17.6\% of test cases on which the near-optimal set does
+not agree.
+
+The result does not appear under the $\epsilon$-ball criterion standard in this literature. There
+the effect is $p = 0.021$ at $\epsilon = 0.01$ and $p = 0.152$ at $\epsilon = 0.05$, and we report
+that null prominently rather than in an appendix, because the reason for it is the more useful
+finding. The number of models an $\epsilon$-ball admits is itself a function of $n$, and in a
+direction that depends on the tolerance: at $\epsilon = 0.05$ the set grows with $n$ in 28 of 30
+datasets, while at $\epsilon = 0.01$ it shrinks with $n$ in 24 of 30. Ambiguity tracks set size
+within every dataset we measured (median $\rho = +0.91$ at $\epsilon = 0.01$ and $+0.77$ at
+$\epsilon = 0.05$, positive in 30 of 30). A set that changes size as $n$ changes cannot be used to
+compare disagreement across sample sizes, and this is not specific to our data: it implies that
+published multiplicity figures are not comparable across studies unless the size of the Rashomon
+set is reported alongside them, which it usually is not.
+
+\medskip
+\noindent\textbf{Code and data:} \url{https://github.com/thejabirhussain/multiplicity-small-n}
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}
+% ===========================================================================
+
+A model that is accepted for deployment is usually chosen from a set of models that performed
+about equally well. Breiman named the problem \citep{breiman2001}: many different models can fit
+the same data to the same standard. Marx, Calmon and Ustun gave it a measurable form
+\citep{marx2020}. For a set of near-optimal models --- an empirical Rashomon set --- they define
+\emph{ambiguity} as the proportion of individuals on whom the set does not agree, and
+\emph{discrepancy} as the largest proportion of predictions that would flip if the deployed model
+were swapped for another member of the set. Both quantities are invisible to the aggregate score
+that justified the deployment.
+
+Subsequent work has mapped where multiplicity comes from and what it means for people subject to
+these decisions \citep{black2022,watsondaniels2023,semenova2022,damour2022}. Almost all of it
+measures multiplicity at one sample size: the size of the dataset the authors had. That leaves a
+question unanswered that matters a great deal in practice. Clinical prediction models are
+frequently developed on small cohorts, and a systematic review of machine-learning prognostic
+models in oncology judged 123 of 152 developed models (81\%) at high risk of bias on the analysis
+domain, with insufficient sample size among the reasons \citep{dhiman2022}. If multiplicity rises
+as $n$ falls, then the settings where models are least well supported by data are also the
+settings where the choice of model does most to determine who is flagged --- and the aggregate
+score will not show it.
+
+This paper asks whether that is true. The contributions are:
+
+\begin{enumerate}
+\itemsep2pt
+\item Across 30 public tabular datasets, ambiguity and discrepancy are higher at the smallest
+      training size than at the largest in 27 or 28 of 30 datasets depending on the measure and
+      rule, when the size of the near-optimal set is held fixed (Section~\ref{sec:main}).
+\item Under the $\epsilon$-ball criterion standard in this literature, the same comparison is
+      inconclusive and its significance depends on the tolerance chosen (Section~\ref{sec:null}).
+      We report this as a null result.
+\item We identify why. The number of models an $\epsilon$-ball admits varies with $n$, in a
+      direction set by the tolerance, and ambiguity tracks set size in every dataset we measured
+      (Section~\ref{sec:confound}). This is a problem for the comparability of published
+      multiplicity figures in general, not only for our design.
+\item The aggregate view moves too, but less. Score spread also declines with $n$; ambiguity
+      declines more steeply in 23 of 30 datasets (Section~\ref{sec:aggregate}). We state this
+      because it qualifies the framing we began with.
+\end{enumerate}
+
+% ===========================================================================
+\section{Method}
+% ===========================================================================
+
+\paragraph{Design.} For each dataset we fix a held-out test set, draw a training subsample of
+size $n$, fit a pool of candidate classifiers on that subsample, select a near-optimal set on a
+validation split, and measure the disagreement of the selected set on the test set. The test set
+never changes size, so nothing in the measurement varies with $n$ except what we intend to vary.
+Selection always uses validation data and measurement always uses test data, so no model is
+selected on the numbers by which it is judged.
+
+\paragraph{Candidate pool.} Twelve classifiers spanning linear, kernel, instance-based, tree and
+probabilistic families, each inside a pipeline with standardisation: logistic regression at
+$C \in \{0.1, 1, 10\}$, linear discriminant analysis, Gaussian naive Bayes, $k$-nearest
+neighbours at $k \in \{3, 5\}$, RBF support vector machines at $C \in \{1, 10\}$, decision trees
+at depth $\in \{3, 5\}$, and a 100-tree random forest. The pool is deliberately heterogeneous.
+Multiplicity that appears only between random seeds of one model family is a weaker claim than
+multiplicity across families. Implementation is scikit-learn \citep{pedregosa2011}.
+
+\paragraph{Selection rules.} Two families, run side by side on identical fits:
+\begin{itemize}
+\itemsep2pt
+\item \textbf{$\epsilon$-ball}, following \citet{marx2020}: keep every model whose validation
+      balanced accuracy is within $\epsilon$ of the best, for $\epsilon \in \{0.01, 0.05\}$. The
+      resulting set has a size that the data determines.
+\item \textbf{top-$k$}: keep the $k$ best models on validation balanced accuracy, for
+      $k \in \{3, 5\}$. The set has exactly $k$ members at every $n$, by construction.
+\end{itemize}
+
+\paragraph{Measures.} Ambiguity is the share of test points on which the selected set does not
+agree. Discrepancy is the largest share of test predictions that flip against the model that
+scored best on validation. Score spread is the range of test balanced accuracy inside the
+selected set --- the aggregate view, and the only one of the three a practitioner normally sees.
+
+\paragraph{Sampling.} Six training sizes per dataset on a geometric grid, five independent test
+splits (test fraction 0.30), and twenty training subsamples per (test split, size) cell: 600 cells
+per dataset and rule, 76{,}792 rows in all. Training sizes range from 20 to 131 across the panel.
+Draws within a cell share a test set and are therefore averaged before any test is applied. The
+unit of analysis is the dataset, not the draw.
+
+\paragraph{Datasets.} Selected from OpenML \citep{vanschoren2014} by numeric rules fixed before
+anything was fitted: binary target, 150 to 1200 rows, 4 to 80 features, minority class at least
+15\%, and no overlap with the datasets used in the author's taught coursework. 227 candidates
+matched. The panel takes them in a deterministic order until 32 have loaded. Two were skipped:
+\texttt{bone\_marrow\_transplant\_children} failed to fetch, and \texttt{autoPrice} was rejected
+by a duplicate guard as the same OpenML data as \texttt{auto\_price} under a second name.
+\texttt{parkinsons} and \texttt{sonar} appear in an earlier seven-dataset pilot by the same author
+and are excluded from the across-dataset tests to keep those tests out of sample, leaving
+\textbf{30 datasets}.
+
+\paragraph{Statistics.} The across-dataset comparison is a Wilcoxon signed-rank test on the paired
+per-dataset means at the smallest and largest training size, with the dataset as the unit.
+Within-dataset trend is Spearman's $\rho$ between $n$ and the measure. Tests are computed on
+unrounded cell means. All constants were fixed before any result was inspected
+(\texttt{SEED = 20261103}).
+
+% ===========================================================================
+\section{The effect, with set size held fixed}
+\label{sec:main}
+% ===========================================================================
+
+Table~\ref{tab:main} gives the result. Under both top-$k$ rules, and for both ambiguity and
+discrepancy, the measure is higher at the smallest training size than at the largest in 27 or 28
+of 30 datasets, and the within-dataset trend against $n$ is strongly negative.
+
+\begin{table}[ht]
+\centering
+\caption{Across-dataset comparison, smallest against largest training size, 30 datasets. Set size
+is exactly $k$ at every $n$. Wilcoxon signed-rank, dataset as unit.}
+\label{tab:main}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Rule & Measure & Higher at small $n$ & Mean difference & Wilcoxon $p$ & Median $\rho$ vs $n$ \\
+\midrule
+top-3 & ambiguity   & 28/30 & $+0.0373$ & $4.7 \times 10^{-7}$ & $-0.935$ \\
+top-3 & discrepancy & 27/30 & $+0.0342$ & $3.9 \times 10^{-7}$ & $-0.943$ \\
+top-5 & ambiguity   & 28/30 & $+0.0599$ & $5.7 \times 10^{-7}$ & $-0.943$ \\
+top-5 & discrepancy & 28/30 & $+0.0452$ & $2.0 \times 10^{-6}$ & $-0.943$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The trend is not merely a difference between endpoints. Under top-5, eleven of the 30 datasets
+have $\rho = -1.000$: ambiguity falls at every one of the six steps of the size grid without a
+single reversal. Under top-3, eight do.
+
+The magnitudes are large enough to matter. Under top-3, median ambiguity is 0.176 at the smallest
+training size against 0.126 at the largest, a median relative increase of 24.2\%. At the small end,
+the median dataset has about one test case in six on which three near-optimal models do not agree.
+
+\paragraph{The two datasets that go the other way.} Both are reported rather than dropped, and
+both go the same way under top-3 and top-5. \texttt{divorce\_prediction} has ambiguity between
+0.003 and 0.030 throughout: the classes are very nearly separable, so there is almost no
+disagreement to measure at any size, and the direction of a difference this small is not
+meaningful. \texttt{analcatdata\_gsssexsurvey} is a genuine counter-example, with ambiguity rising
+from 0.207 to 0.234 under top-3 ($\rho = +0.314$). We have no account of why.
+
+% ===========================================================================
+\section{The $\epsilon$-ball result is a null, and it moves with the tolerance}
+\label{sec:null}
+% ===========================================================================
+
+The $\epsilon$-ball criterion is the one the literature uses, and it was the design we ran first.
+It does not produce the result above. Table~\ref{tab:null} gives the same comparison under both
+tolerances.
+
+\begin{table}[ht]
+\centering
+\caption{The same comparison under the $\epsilon$-ball criterion, same 30 datasets, same fits.}
+\label{tab:null}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Rule & Measure & Higher at small $n$ & Mean difference & Wilcoxon $p$ & Median $\rho$ vs $n$ \\
+\midrule
+$\epsilon = 0.01$ & ambiguity   & 20/30 & $+0.0099$ & $0.021$ & $-0.600$ \\
+$\epsilon = 0.01$ & discrepancy & 20/30 & $+0.0074$ & $0.026$ & $-0.514$ \\
+$\epsilon = 0.05$ & ambiguity   & 18/30 & $+0.0088$ & $0.152$ & $-0.057$ \\
+$\epsilon = 0.05$ & discrepancy & 21/30 & $+0.0115$ & $0.007$ & $-0.257$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Read the table honestly and it says three things. The effect is weak at $\epsilon = 0.01$.
+It is absent for ambiguity at $\epsilon = 0.05$. And at $\epsilon = 0.05$ ambiguity and discrepancy
+disagree with each other, one at $p = 0.152$ and the other at $p = 0.007$, on identical model fits.
+
+An effect that appears or disappears depending on a tolerance nobody has a principled way to choose
+is not a finding. Had we reported only $\epsilon = 0.01$, or only discrepancy at $\epsilon = 0.05$,
+we could have claimed a result from this table. We do not think that claim would have been real.
+
+% ===========================================================================
+\section{Why: the $\epsilon$-ball changes size with $n$}
+\label{sec:confound}
+% ===========================================================================
+
+An $\epsilon$-ball does not have a fixed number of members. It admits whatever models happen to
+fall within $\epsilon$ of the best validation score, and how many models that is depends on how
+tightly the pool is bunched, which depends on $n$. So the quantity being compared across sample
+sizes is not the same quantity.
+
+The data show this directly, and show that the direction is not even constant:
+
+\begin{itemize}
+\itemsep2pt
+\item At $\epsilon = 0.05$ the set \emph{grows} with $n$ --- positive $\rho$ between set size and
+      $n$ in 28 of 30 datasets, median $\rho = +0.604$, mean size rising from 4.08 at the smallest
+      training size to 4.90 at the largest.
+\item At $\epsilon = 0.01$ the set \emph{shrinks} with $n$ --- negative $\rho$ in 24 of 30
+      datasets, median $\rho = -0.433$.
+\item Under top-3 and top-5, set size is exactly 3.00 and 5.00 at every training size in every
+      dataset, by construction.
+\end{itemize}
+
+And set size drives ambiguity. Within each dataset, across all 600 raw cells, ambiguity correlates
+with the number of models in the selected set at median $\rho = +0.910$ at $\epsilon = 0.01$ and
+median $\rho = +0.769$ at $\epsilon = 0.05$, positive in 30 of 30 datasets at both tolerances.
+A larger set disagrees more, in part, simply because it has more members that can disagree.
+
+This accounts for the pattern in Table~\ref{tab:null}. At $\epsilon = 0.01$ the set shrinks as $n$
+grows, which pushes ambiguity down at large $n$ in the same direction as any real effect and
+inflates the apparent result; at $\epsilon = 0.05$ the set grows as $n$ grows, which pushes
+ambiguity up at large $n$ and masks it. The two tolerances disagree because the confound points
+opposite ways. We offer this as the explanation the data support, not as something we have
+established causally; the correlations are observational and set size is not experimentally
+manipulated within a tolerance.
+
+The pilot run on seven clinical datasets, with larger training sizes available, shows the same
+mechanism more starkly. On \texttt{pima\_diabetes} at $\epsilon = 0.05$ the selected set grows from
+3.06 models at $n = 23$ to 8.02 at $n = 318$, and ambiguity tracks set size at $\rho = +0.741$
+across 600 cells; at $\epsilon = 0.01$ the set grows from 1.69 to 2.62 and $\rho = +0.895$.
+A set that more than doubles in size across the range of $n$ being compared cannot support a
+statement about how disagreement varies with $n$.
+
+\paragraph{The consequence beyond this study.} Ambiguity and discrepancy are defined relative to a
+set, and the standard way of forming that set produces sets of data-dependent size. Two papers
+reporting ambiguity of, say, 0.15 may be reporting disagreement among three models or among ten.
+We therefore think published multiplicity figures are not comparable across papers unless the size
+of the Rashomon set is reported alongside them, and in the work we have read it usually is not.
+Reporting it costs nothing. We would also suggest reporting a fixed-size rule next to the
+$\epsilon$-ball, since both can be computed from the same fits at no extra cost.
+
+% ===========================================================================
+\section{The aggregate view moves as well}
+\label{sec:aggregate}
+% ===========================================================================
+
+We began with the expectation that the aggregate view would stay flat while the individual view
+moved --- that a practitioner watching validation scores would see nothing. That is not what the
+data show, and we state it plainly because it qualifies the motivation.
+
+Under top-3, score spread inside the selected set also declines with $n$: higher at the smallest
+training size in 22 of 30 datasets, $p = 2.8 \times 10^{-4}$, median $\rho = -0.714$. Models bunch
+together as data accumulates on the aggregate measure too.
+
+The two views still come apart, but by degree rather than in kind. The relative decline is steeper
+for ambiguity than for score spread in 23 of 30 datasets (Wilcoxon on the paired relative declines,
+$p = 0.0047$; median relative decline 24.2\% against 16.6\%). The absolute scales differ more than
+the trends do: at the smallest training sizes the median dataset shows a score spread of 0.073 ---
+about seven balanced-accuracy points separating the best and worst near-optimal model --- while
+17.6\% of individual test cases receive inconsistent predictions. A reviewer looking at the first
+number is not seeing the second.
+
+% ===========================================================================
+\section{Limitations}
+% ===========================================================================
+
+\begin{itemize}
+\itemsep3pt
+\item \textbf{The datasets are not clinical.} They are small public tabular datasets chosen by
+      numeric rules. They resemble clinical development cohorts in size and shape, which is why
+      the question is motivated by clinical practice, but no clinical claim is tested here. The
+      seven-dataset pilot includes clinical data; the 30-dataset panel does not.
+\item \textbf{Training sizes are small in absolute terms}, from 20 to 131. This is the regime the
+      question is about, but it means the result is not evidence about what happens between, say,
+      500 and 5000.
+\item \textbf{The pool is fixed at twelve classifiers.} Ambiguity is defined relative to a pool,
+      and a different pool would give different numbers. The top-$k$ rule controls the size of the
+      selected set but not the composition of the pool it is selected from.
+\item \textbf{top-$k$ is not a principled replacement for the $\epsilon$-ball.} It is a control.
+      Fixing $k$ removes the set-size confound but introduces its own arbitrariness, and a set of
+      exactly $k$ models may include models that are not near-optimal in any meaningful sense when
+      the pool is tightly bunched. The right object is probably a set whose size is fixed and whose
+      membership is score-justified; we do not have one.
+\item \textbf{The explanation in Section~\ref{sec:confound} is observational.} We did not
+      manipulate set size independently of $n$ within a tolerance, which is the experiment that
+      would settle it.
+\item \textbf{One counter-example is unexplained.}
+      \texttt{analcatdata\_gsssexsurvey} goes the other way under both top-$k$ rules.
+\end{itemize}
+
+% ===========================================================================
+\section{Conclusion}
+% ===========================================================================
+
+With the size of the near-optimal set held fixed, predictive multiplicity rises as the training
+set shrinks: 28 of 30 datasets, $p = 4.7 \times 10^{-7}$, and at the smallest sizes roughly one
+test case in six draws inconsistent predictions from models a practitioner would regard as
+equivalent. The same comparison under the $\epsilon$-ball criterion is inconclusive, and the reason
+is that the $\epsilon$-ball's size is itself a function of $n$ in a direction that depends on the
+tolerance. Multiplicity is most severe exactly where sample sizes are smallest, which is where a
+great deal of clinical prediction modelling takes place, and the aggregate scores used to justify
+deployment understate it. Reporting the size of the Rashomon set alongside any multiplicity figure
+would cost nothing and would make the figures comparable.
+
+\ifanon
+\else
+\section*{Data and code availability}
+All code, the dataset selection rules, the raw per-cell output and the derived tables are at
+\url{https://github.com/thejabirhussain/multiplicity-small-n}. Datasets are fetched from OpenML by
+numeric identifier. The analysis is reproducible from the raw results file without refitting.
+
+\section*{Declarations}
+No funding was received for this work. The author declares no competing interests. No human
+participants or identifiable data were involved; all datasets are public.
+\fi
+
+% ===========================================================================
+\begin{thebibliography}{9}
+\small
+
+\bibitem[Black et al.(2022)]{black2022}
+E.~Black, M.~Raghavan, and S.~Barocas.
+Model multiplicity: Opportunities, concerns, and solutions.
+\emph{ACM Conference on Fairness, Accountability, and Transparency (FAccT)}, pages 850--863, 2022.
+doi:10.1145/3531146.3533149.
+
+\bibitem[Breiman(2001)]{breiman2001}
+L.~Breiman.
+Statistical modeling: The two cultures.
+\emph{Statistical Science}, 16(3):199--231, 2001.
+
+\bibitem[D'Amour et al.(2022)]{damour2022}
+A.~D'Amour et al.
+Underspecification presents challenges for credibility in modern machine learning.
+\emph{Journal of Machine Learning Research}, 23(226):1--61, 2022.
+
+\bibitem[Dhiman et al.(2022)]{dhiman2022}
+P.~Dhiman et al.
+Risk of bias of prognostic models developed using machine learning: a systematic review in oncology.
+\emph{Diagnostic and Prognostic Research}, 6:13, 2022. doi:10.1186/s41512-022-00126-w.
+
+\bibitem[Marx et al.(2020)]{marx2020}
+C.~Marx, F.~Calmon, and B.~Ustun.
+Predictive multiplicity in classification.
+\emph{International Conference on Machine Learning (ICML)}, 2020. arXiv:1909.06677.
+
+\bibitem[Pedregosa et al.(2011)]{pedregosa2011}
+F.~Pedregosa et al.
+Scikit-learn: Machine learning in Python.
+\emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+
+\bibitem[Semenova et al.(2022)]{semenova2022}
+L.~Semenova, C.~Rudin, and R.~Parr.
+On the existence of simpler machine learning models.
+\emph{ACM Conference on Fairness, Accountability, and Transparency (FAccT)}, pages 1827--1858, 2022.
+doi:10.1145/3531146.3533232.
+
+\bibitem[Vanschoren et al.(2014)]{vanschoren2014}
+J.~Vanschoren, J.~N. van Rijn, B.~Bischl, and L.~Torgo.
+OpenML: Networked science in machine learning.
+\emph{SIGKDD Explorations}, 15(2):49--60, 2014.
+
+\bibitem[Watson-Daniels et al.(2023)]{watsondaniels2023}
+J.~Watson-Daniels, D.~C. Parkes, and B.~Ustun.
+Predictive multiplicity in probabilistic classification.
+\emph{Proceedings of the AAAI Conference on Artificial Intelligence}, 37(9):10306--10314, 2023.
+doi:10.1609/aaai.v37i9.26227.
+
+\end{thebibliography}
+
+\end{document}

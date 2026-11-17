@@ -79,8 +79,13 @@ target, 150 to 1200 rows, 4 to 80 features, minority class at least 15%, and no
 overlap with the datasets used in my taught coursework. 227 candidates matched;
 the panel takes the first 32 in a deterministic order.
 
-`auto_price` and `autoPrice` are the same OpenML data under two names, so only
-`auto_price` was retained and the panel holds 32 distinct datasets.
+Loading proceeds down that order until 32 datasets have loaded. Two were
+skipped and both are recorded in `results/panel_log.csv`:
+`bone_marrow_transplant_children` failed to fetch, and `autoPrice` was rejected
+by the duplicate guard as the same OpenML data as `auto_price` under a second
+name. The slot it would have taken went to the next candidate in order,
+`algerian_forest_fires`, so the panel holds **32 distinct datasets**.
+
 `parkinsons` and `sonar` appear in the earlier seven-dataset study and are
 excluded from the across-dataset test, leaving **30**.
 
@@ -110,9 +115,9 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 ## Status
 
-Work in progress. The analysis is complete and the manuscript is being written.
-Findings here are reported as they stand, including the null result that came
-first and the two datasets that go against the effect.
+The analysis is complete and a full draft of the manuscript is in `main.tex`
+(built to `main.pdf`). Findings here are reported as they stand, including the
+null result that came first and the two datasets that go against the effect.
 
 ## Reference
 
