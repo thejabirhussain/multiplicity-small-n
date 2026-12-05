@@ -51,6 +51,24 @@ TEST_FRACTION = 0.30
 N_TEST_SPLITS = 5             # independent test sets
 N_TRAIN_DRAWS = 20            # training subsamples per (test split, size)
 SEED = 20261103
+FIXED_VAL_SIZE = 20           # V arm: validation size held constant across n
+
+
+def single_family_pool(seed: int) -> dict[str, Pipeline]:
+    """Twelve logistic regressions on a regularisation grid (E4).
+
+    Marx, Calmon and Ustun (2020) define predictive multiplicity over a single
+    model class; the heterogeneous pool below does not meet that definition, so
+    part of the disagreement it measures is architectural rather than Rashomon
+    multiplicity. This pool is the control: one family, one continuous axis,
+    twelve members so that set sizes stay comparable with the main pool.
+
+    Pre-specified in PREREG-V-E4.md before any run.
+    """
+    spec = {f"logreg_C{C:.4g}": LogisticRegression(C=float(C), max_iter=5000,
+                                                   random_state=seed)
+            for C in np.logspace(-3, 3, 12)}
+    return {k: Pipeline([("scale", StandardScaler()), ("clf", v)]) for k, v in spec.items()}
 
 
 def candidate_pool(seed: int) -> dict[str, Pipeline]:
@@ -119,16 +137,29 @@ class Row:
     best_test: float
     worst_in_set_test: float
     selection_regret: float
+    # Instrumentation added 5 Dec 2026. Every field below is derived from values
+    # already computed in one_cell, so no random draw is consumed and the seven
+    # columns above are bit-identical to the November panel. Verified by rerunning
+    # the smoke configuration and diffing against results/multiplicity_smoke.csv.
+    pool_size: int            # models that actually fitted, out of 12
+    pool_val_spread: float    # max-min validation score across the WHOLE pool
+    pool_test_spread: float   # max-min test score across the WHOLE pool
+    pool_val_sd: float        # sd of validation scores across the whole pool
+    n_val: int                # validation set size for this cell
+    best_val: float           # best validation score
 
 
-def one_cell(X, y, train_idx, val_idx, test_idx, seed) -> list[dict]:
+def one_cell(X, y, train_idx, val_idx, test_idx, seed,
+             single_family: bool = False) -> list[dict]:
     """Fit the pool once, then read off multiplicity at each epsilon."""
     Xtr, ytr = X[train_idx], y[train_idx]
     Xva, yva = X[val_idx], y[val_idx]
     Xte, yte = X[test_idx], y[test_idx]
+    n_val = len(val_idx)
 
+    pool = single_family_pool(seed) if single_family else candidate_pool(seed)
     names, val_scores, test_scores, preds = [], [], [], []
-    for name, model in candidate_pool(seed).items():
+    for name, model in pool.items():
         try:
             model.fit(Xtr, ytr)
             pv = model.predict(Xva)
@@ -193,11 +224,23 @@ def one_cell(X, y, train_idx, val_idx, test_idx, seed) -> list[dict]:
             best_test=float(test_scores.max()),
             worst_in_set_test=worst,
             selection_regret=float(test_scores.max() - test_scores[baseline]),
+            # --- instrumentation, constant within a cell across the four rules ---
+            # pool_val_spread is the quantity the Neurocomputing 2026 mechanism
+            # concerns: how widely the pool's scores are spread decides how many
+            # models an epsilon-ball admits. score_spread above is a different
+            # thing -- the spread WITHIN the already-selected set.
+            pool_size=int(len(val_scores)),
+            pool_val_spread=float(val_scores.max() - val_scores.min()),
+            pool_test_spread=float(test_scores.max() - test_scores.min()),
+            pool_val_sd=float(val_scores.std(ddof=0)),
+            n_val=int(n_val),
+            best_val=float(val_scores[baseline]),
         ))
     return out
 
 
-def run(smoke: bool = False, panel: bool = False) -> pd.DataFrame:
+def run(smoke: bool = False, panel: bool = False,
+        fixed_val: bool = False, single_family: bool = False) -> pd.DataFrame:
     rng_master = np.random.default_rng(SEED)
     if panel:
         from panel import load_panel
@@ -228,13 +271,21 @@ def run(smoke: bool = False, panel: bool = False) -> pd.DataFrame:
                         continue
                     # validation: a fixed slice of what is left, capped so it
                     # does not grow without bound on the larger pools
-                    n_val = int(min(max(20, 0.5 * n_train), len(sub_rest)))
+                    # V: with fixed_val the validation set is held at 20 for every
+                    # n, so that selection noise no longer varies with n. 20 is
+                    # the value the original rule already uses at the smallest
+                    # sizes, so this removes a varying quantity rather than
+                    # introducing a new one. Pre-specified in PREREG-V-E4.md.
+                    if fixed_val:
+                        n_val = int(min(FIXED_VAL_SIZE, len(sub_rest)))
+                    else:
+                        n_val = int(min(max(20, 0.5 * n_train), len(sub_rest)))
                     val_pick = np.random.default_rng(seed).choice(
                         sub_rest, size=n_val, replace=False)
                     if len(np.unique(y_pool[val_pick])) < 2:
                         continue
                     cells = one_cell(ds.X, ds.y, pool_idx[sub_tr], pool_idx[val_pick],
-                                     test_idx, seed)
+                                     test_idx, seed, single_family=single_family)
                     for c in cells:
                         rows.append(Row(dataset=ds.name, clinical=ds.clinical,
                                         n_train=n_train, test_split=t, train_draw=r,
@@ -243,14 +294,21 @@ def run(smoke: bool = False, panel: bool = False) -> pd.DataFrame:
 
     frame = pd.DataFrame([asdict(r) for r in rows])
     RESULTS.mkdir(parents=True, exist_ok=True)
-    name = ("multiplicity_smoke.csv" if smoke else
-            "multiplicity_panel.csv" if panel else "multiplicity_v2.csv")
+    # Cell naming for the 2x2 in PREREG-V-E4.md. Cell A keeps the original file
+    # name so it overwrites and must reproduce the November panel; the other
+    # three cells write to their own files and touch nothing.
+    suffix = ("_fixedval" if fixed_val else "") + ("_singlefam" if single_family else "")
+    base = ("multiplicity_smoke" if smoke else
+            "multiplicity_panel" if panel else "multiplicity_v2")
+    name = f"{base}{suffix}.csv"
     frame.to_csv(RESULTS / name, index=False)
     meta = dict(seed=SEED, epsilons=list(EPSILONS), top_k=list(TOP_K), test_fraction=TEST_FRACTION,
                 n_test_splits=n_splits, n_train_draws=n_draws,
-                n_rows=len(frame), smoke=smoke)
-    (RESULTS / ("meta_smoke.json" if smoke else "meta_panel.json" if panel else "meta.json")).write_text(
-        json.dumps(meta, indent=2))
+                n_rows=len(frame), smoke=smoke,
+                fixed_val=fixed_val, fixed_val_size=FIXED_VAL_SIZE if fixed_val else None,
+                single_family=single_family)
+    meta_base = ("meta_smoke" if smoke else "meta_panel" if panel else "meta")
+    (RESULTS / f"{meta_base}{suffix}.json").write_text(json.dumps(meta, indent=2))
     print(f"wrote {RESULTS / name}  ({len(frame)} rows)")
     return frame
 
@@ -259,5 +317,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--panel", action="store_true")
+    ap.add_argument("--fixed-val", action="store_true",
+                    help="V arm: hold the validation set at FIXED_VAL_SIZE for every n")
+    ap.add_argument("--single-family", action="store_true",
+                    help="E4 arm: replace the pool with 12 logistic regressions")
     args = ap.parse_args()
-    run(smoke=args.smoke, panel=args.panel)
+    run(smoke=args.smoke, panel=args.panel,
+        fixed_val=args.fixed_val, single_family=args.single_family)
