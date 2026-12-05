@@ -11,6 +11,6 @@
   "test_fraction": 0.3,
   "n_test_splits": 5,
   "n_train_draws": 20,
-  "n_rows": 76792,
+  "n_rows": 76788,
   "smoke": false
 }

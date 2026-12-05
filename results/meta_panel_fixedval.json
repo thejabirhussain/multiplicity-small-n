@@ -1,0 +1,19 @@
+{
+  "seed": 20261103,
+  "epsilons": [
+    0.01,
+    0.05
+  ],
+  "top_k": [
+    3,
+    5
+  ],
+  "test_fraction": 0.3,
+  "n_test_splits": 5,
+  "n_train_draws": 20,
+  "n_rows": 76724,
+  "smoke": false,
+  "fixed_val": true,
+  "fixed_val_size": 20,
+  "single_family": false
+}
