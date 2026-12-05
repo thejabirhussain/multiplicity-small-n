@@ -1,5 +1,11 @@
 # Results — V and E4, the pre-registered 2×2
 
+> ⚠️ **Sections 1–3 report the first run, on the unpinned panel.**
+> **Section 7 reports the same analysis re-run on the pinned, reproducible panel and
+> supersedes them.** Every conclusion is unchanged and several are stronger. The two sets of
+> numbers are kept side by side deliberately: they are two independent realisations, and their
+> agreement is evidence the findings are not an artefact of one draw.
+
 Run 5 December 2026. Analysis exactly as fixed in `PREREG-V-E4.md`, which was committed
 (`a46ef82`) before any run completed. Four panels, 32 datasets each, ~76,800 rows each,
 26 minutes wall clock on 10 cores. Reproduced with `src/analyse_2x2.py`.
@@ -179,3 +185,80 @@ A statement bounded exactly by the evidence:
 > the degenerate-set rate are reported alongside it.
 
 **Still contingent on E3.** Nothing above establishes that sample size acts *beyond accuracy*.
+
+---
+
+# 7. The same analysis on the pinned panel — these are the numbers of record
+
+Re-run after the reproducibility fix (commit `bd99d12`): 32 datasets pinned by manifest and
+checksum, per-cell seeds, zero checksum mismatches across all four runs. This is an
+independent realisation of the same design, not a replica of section 1.
+
+## 7.1 Primary outcome — ambiguity under top-3
+
+| Cell | Pool | Validation | Higher at small *n* | Mean diff | Wilcoxon p | median ρ |
+|---|---|---|---|---|---|---|
+| **A** base | 12 families | grows | **30/30** | 0.0455 | **1.86e-09** | −0.914 |
+| **B** V | 12 families | fixed at 20 | **29/30** | 0.0440 | 2.13e-06 | −0.943 |
+| **C** E4 | logreg only | grows | **27/30** | 0.0256 | 4.66e-08 | −0.829 |
+| **D** both | logreg only | fixed at 20 | **27/30** | 0.0184 | 8.01e-08 | −0.714 |
+
+**Every cell significant, and the pattern is cleaner than on the unpinned panel.** Cell A is
+now unanimous at 30/30. The strictest cell, D, improved from 25/30 (p = 2.35e-06) to 27/30
+(p = 8.01e-08).
+
+**Comparison across the two realisations**, as a robustness check:
+
+| | Unpinned | Pinned |
+|---|---|---|
+| A | 29/30, p = 6.15e-08 | 30/30, p = 1.86e-09 |
+| B (V) | 28/30, p = 2.05e-07 | 29/30, p = 2.13e-06 |
+| C (E4) | 28/30, p = 3.54e-08 | 27/30, p = 4.66e-08 |
+| D (both) | 25/30, p = 2.35e-06 | 27/30, p = 8.01e-08 |
+
+**Conclusions identical. V and E4 are both answered.**
+
+## 7.2 Effect size — the number to lead with
+
+| Cell | amb at *n*min | at *n*max | Relative decline |
+|---|---|---|---|
+| A base | 0.1923 | 0.1467 | 23.7% |
+| B V | 0.1927 | 0.1487 | 22.8% |
+| **C E4** | 0.0773 | 0.0517 | **33.1%** |
+| D both | 0.0770 | 0.0586 | 23.9% |
+
+Unchanged from section 1: the absolute magnitude roughly halves inside a single model class,
+while the **proportional** decline is largest there (33.1%). Lead with **0.018 absolute, about
+24% relative, from cell D** — the strictest condition — not with cell A's 0.046.
+
+## 7.3 The ε rules, and a reversal worth building the paper around
+
+Ambiguity, by rule and cell, on identical fits:
+
+| Cell | top-3 | ε = 0.05 | ε = 0.01 | ε=0.01 singleton rate |
+|---|---|---|---|---|
+| A | 30/30, p=1.9e-09 | 20/30, **p = 0.070 (n.s.)** | 19/30, p = 0.015 | 51.3% |
+| **B** | **29/30, p=2.1e-06** | 18/30, **p = 0.055 (n.s.)** | **8/30, p = 0.0081 — REVERSED** | 46.6% |
+| C | 27/30, p=4.7e-08 | 27/30, p = 3.5e-05 | 26/30, p = 3.9e-07 | 30.1% |
+| D | 27/30, p=8.0e-08 | 26/30, p = 1.1e-05 | 19/30, p = 0.039 | 26.2% |
+
+**Cell B, ε = 0.01, is the sharpest result in the study.** On the same fits where top-3 finds
+the effect in 29 of 30 datasets at p = 2.1e-06, the ε = 0.01 rule reports a **statistically
+significant effect in the opposite direction** — 8/30, mean −0.0067, p = 0.0081 — with a
+singleton set in 46.6% of its cells.
+
+> The ε-ball rule does not merely lose power. On this data it can report a significant result
+> **pointing the wrong way**, on the same model fits, because ambiguity is forced to zero
+> wherever the set collapses to one model and the rate of that collapse moves with *n*.
+
+Note also the ordering across cells: ε = 0.05 is **non-significant** in A and B, where its
+singleton rate is 17–19%, and highly significant in C and D, where it is 6–7% — on data where
+the top-3 effect is *smaller*. **Significance tracks the degeneracy rate, not the effect.**
+
+## 7.4 Status
+
+- **V: answered.** Not selection noise.
+- **E4: answered.** Not architectural, though ~45% of the absolute magnitude is.
+- **Reproducibility: fixed.** Pinned manifest, per-cell seeds, environment recorded.
+- **E3: halted.** The calibration target is biased toward the hypothesis. See
+  `E3-CALIBRATION-PROBLEM.md`. Decision pending; nothing about the E3 outcome inspected.
