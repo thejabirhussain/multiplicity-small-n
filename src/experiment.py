@@ -21,6 +21,7 @@ selection never sees the numbers it is judged by.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
 from dataclasses import dataclass, asdict
@@ -239,12 +240,41 @@ def one_cell(X, y, train_idx, val_idx, test_idx, seed,
     return out
 
 
+def _environment() -> dict:
+    """The numerical stack, recorded with every run so drift can be attributed."""
+    import platform
+    import sys
+    import sklearn
+    import scipy
+    env = dict(python=sys.version.split()[0], platform=platform.platform(),
+               machine=platform.machine(), numpy=np.__version__,
+               scipy=scipy.__version__, sklearn=sklearn.__version__, blas=None)
+    try:
+        cfg = np.show_config(mode="dicts") or {}
+        env["blas"] = cfg.get("Build Dependencies", {}).get("blas", {}).get("name")
+    except Exception:
+        pass
+    return env
+
+
+def cell_seed(dataset: str, test_split: int, n_train: int, draw: int) -> int:
+    """A seed determined by the cell's own coordinates, not by iteration order.
+
+    The November panel drew every seed from one shared stream, so a single
+    dataset dropping out shifted every later draw and changed 43,680 of 74,384
+    matched cells. Deriving the seed from (dataset, split, size, draw) makes a
+    cell's randomness depend only on its own identity, so adding, removing or
+    reordering datasets leaves every other cell untouched.
+    """
+    key = f"{SEED}|{dataset}|{test_split}|{n_train}|{draw}".encode()
+    return int.from_bytes(hashlib.blake2b(key, digest_size=4).digest(), "big")
+
+
 def run(smoke: bool = False, panel: bool = False,
         fixed_val: bool = False, single_family: bool = False) -> pd.DataFrame:
-    rng_master = np.random.default_rng(SEED)
     if panel:
-        from panel import load_panel
-        datasets, _log = load_panel()
+        from panel import load_pinned
+        datasets, _log = load_pinned()
     else:
         datasets = load_all()
     n_splits = 2 if smoke else N_TEST_SPLITS
@@ -261,7 +291,7 @@ def run(smoke: bool = False, panel: bool = False,
                 sizes = sizes[:3]
             for n_train in sizes:
                 for r in range(n_draws):
-                    seed = int(rng_master.integers(0, 2**31 - 1))
+                    seed = cell_seed(ds.name, t, n_train, r)
                     # carve train+validation out of the pool, stratified
                     inner = StratifiedShuffleSplit(
                         n_splits=1, train_size=n_train, random_state=seed)
@@ -306,7 +336,15 @@ def run(smoke: bool = False, panel: bool = False,
                 n_test_splits=n_splits, n_train_draws=n_draws,
                 n_rows=len(frame), smoke=smoke,
                 fixed_val=fixed_val, fixed_val_size=FIXED_VAL_SIZE if fixed_val else None,
-                single_family=single_family)
+                single_family=single_family,
+                # Recorded so a difference on another machine can be attributed.
+                # Results are byte-identical on one machine; across machines a
+                # different BLAS sums floating point in a different order, which
+                # can flip a near-tie for the last place in a top-k set. The
+                # conclusions are stable across realisations (see
+                # REPRODUCIBILITY-DEFECT.md section 4); individual cells are not
+                # guaranteed to be.
+                environment=_environment())
     meta_base = ("meta_smoke" if smoke else "meta_panel" if panel else "meta")
     (RESULTS / f"{meta_base}{suffix}.json").write_text(json.dumps(meta, indent=2))
     print(f"wrote {RESULTS / name}  ({len(frame)} rows)")
