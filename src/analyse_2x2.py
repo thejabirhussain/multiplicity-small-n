@@ -16,7 +16,7 @@ from scipy.stats import spearmanr, wilcoxon
 EXCLUDE = {"parkinsons", "sonar"}
 CELLS = {
     "Nov (orig)":  "/private/tmp/claude-501/s/120927067302/scratchpad/panel_NOV_BACKUP.csv",
-    "A base":      "results/multiplicity_panel.csv",
+    "A base":      "/private/tmp/claude-501/s/120927067302/scratchpad/pinned_A_run1.csv",
     "B fixedval":  "results/multiplicity_panel_fixedval.csv",
     "C singlefam": "results/multiplicity_panel_singlefam.csv",
     "D both":      "results/multiplicity_panel_fixedval_singlefam.csv",

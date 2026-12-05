@@ -11,6 +11,18 @@
   "test_fraction": 0.3,
   "n_test_splits": 5,
   "n_train_draws": 20,
-  "n_rows": 76788,
-  "smoke": false
+  "n_rows": 76784,
+  "smoke": false,
+  "fixed_val": false,
+  "fixed_val_size": null,
+  "single_family": false,
+  "environment": {
+    "python": "3.11.14",
+    "platform": "macOS-26.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "blas": "accelerate"
+  }
 }
