@@ -95,7 +95,8 @@ class E3Row:
     rashomon_size: int
     ambiguity: float
     discrepancy: float
-    best_val: float           # what calibration matches on
+    best_val: float           # max over the pool: biased by the winner's curse
+    pool_val_mean: float      # mean over the whole pool: unbiased, no selection
     best_test: float
     mean_set_val: float       # reported so a reviewer can see whole-set comparability
     n_distinct_families: int  # E5 diagnostic: composition of the selected set
@@ -155,17 +156,20 @@ def one_cell(X, y, tr, va, te, seed, single_family: bool,
         out.append(dict(rule=rule, param=param,
                         rashomon_size=int(max(keep.size, 1)),
                         ambiguity=amb, discrepancy=disc,
-                        best_val=float(vs[baseline]), best_test=float(ts.max()),
+                        best_val=float(vs[baseline]),
+                        pool_val_mean=float(vs.mean()),
+                        best_test=float(ts.max()),
                         mean_set_val=mean_val, n_distinct_families=fams,
                         single_class_in_set=single_cls, pool_size=int(len(vs))))
     return out
 
 
-def run(single_family: bool = False, smoke: bool = False) -> pd.DataFrame:
+def run(single_family: bool = False, smoke: bool = False,
+        n_datasets: int = 3) -> pd.DataFrame:
     from panel import load_pinned
     datasets, _ = load_pinned()
     if smoke:
-        datasets = datasets[:3]
+        datasets = datasets[:n_datasets]
     n_splits = 2 if smoke else N_TEST_SPLITS
     n_draws = 3 if smoke else N_TRAIN_DRAWS
     pool_name = "single" if single_family else "mixed"
@@ -238,5 +242,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--single-family", action="store_true")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--n-datasets", type=int, default=3)
     a = ap.parse_args()
-    run(single_family=a.single_family, smoke=a.smoke)
+    run(single_family=a.single_family, smoke=a.smoke, n_datasets=a.n_datasets)

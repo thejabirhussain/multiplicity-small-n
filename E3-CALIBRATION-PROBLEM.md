@@ -114,3 +114,91 @@ above, which concern whether the manipulation works, not whether ambiguity diffe
 
 No ambiguity or discrepancy comparison between arms has been computed, on smoke data or
 otherwise. The decision above can still be made blind to the outcome.
+
+---
+
+## 6. AMENDMENT, 6 December 2026 — the target is `mean_set_val`, and neither of us proposed it
+
+Section 4 recommended Option C. That recommendation is **withdrawn**, and so is the earlier
+Option A recommendation. Both were replaced after measurement rather than argument.
+
+### 6.1 What was measured
+
+Three candidate validation statistics, all already recorded per cell by `src/e3.py`:
+
+| statistic | what it is |
+|---|---|
+| `best_val` | max validation accuracy over the pool — the original pre-registered target |
+| `mean_set_val` | mean validation accuracy over the **selected** top-*k* set |
+| `pool_val_mean` | mean validation accuracy over the **whole** pool — "Option A" |
+
+Each was judged on the only thing a calibration target has to do: **stand in for true accuracy
+well enough that matching on it matches true accuracy.** Measured on a 12-dataset run of the
+pinned panel (`results/e3_smoke_mixed.csv`, 5,472 rows, 2 splits x 3 draws, both mechanisms):
+
+| statistic | Spearman vs `best_test` | monotone in dose | mean bias vs test | gets the S-vs-L direction right | median error in the gap |
+|---|---|---|---|---|---|
+| `best_val` | 0.522 | −0.542 | **+0.0306** | 9/12 | 0.0202 |
+| **`mean_set_val`** | 0.601 | −0.700 | **+0.0089** | **10/12** | **0.0123** |
+| `pool_val_mean` | **0.685** | **−0.817** | **−0.0666** | 10/12 | 0.0412 |
+
+### 6.2 Why `mean_set_val` wins
+
+`pool_val_mean` tracks the *shape* of the accuracy curve best — highest rank correlation,
+cleanest monotone response to dose. That is why it looked right. But it is measuring a
+different quantity from the one the experiment compares: it averages twelve models including
+the ones the Rashomon rule throws away, so it sits **0.067 below** true accuracy and its error
+in the arm-to-arm gap is **3.3x** `mean_set_val`'s. Matching on a statistic whose error in the
+gap is 0.041 while the tolerance is 0.020 does not match the arms.
+
+`best_val` fails for the reason already documented in section 2: it is the maximum of twelve
+noisy estimates, so it is inflated by the winner's curse, and the inflation is **0.035 larger
+in the small-*n* arm** (0.1396 vs 0.1044, falling with *n* in 28/30 datasets, p=5.1e-06).
+That is nearly twice the 0.02 tolerance, and it points **toward** the conclusion we want —
+exactly the defect that disqualified E1 and E2.
+
+`mean_set_val` is the only one that is both nearly unbiased against test accuracy (+0.0089)
+and the most accurate about the arm-to-arm gap (median error 0.0123, inside tolerance). It is
+also the statistic that describes the object actually being compared: the selected set.
+
+### 6.3 The amended decision
+
+1. **Primary calibration target: `mean_set_val`**, mean validation accuracy over the selected
+   top-*k* set. Tolerance unchanged at 0.02. `src/analyse_e3.py` holds this in
+   `CALIB_PRIMARY`; it is fixed in code, not chosen per result.
+2. **Sensitivity analyses:** the identical test recalibrated on `best_val` and
+   `pool_val_mean`, printed every run, reported in the paper whatever they show.
+3. **Manipulation check:** the realised mean *test*-accuracy gap between the matched arms is
+   printed and reported. Test accuracy is never used to choose the amount. A positive gap
+   means arm S ended up more accurate, which biases **against** H1.
+4. **Option B (shrink the size range to cut the bias) is rejected on measurement:** it costs
+   35% of the *n* range (mean n_max 101.9 -> 65.1; size range 4.09x -> 2.64x; 23/30 datasets
+   lose more than a quarter of their range) while leaving 58% of the bias in place (0.140 ->
+   0.081). The *n* range is the paper's independent variable; paying for it is backwards.
+5. **Option D is kept as a secondary, descriptive view:** ambiguity against achieved test
+   accuracy across the whole dose grid. It costs nothing once the sweep has run, and it is
+   framed as descriptive, not as a test.
+
+### 6.4 Disclosure — what has now been seen
+
+The choice above was made on the three tracking criteria in 6.1 and on nothing else. However,
+while smoke-testing the amended `analyse_e3.py` **after** fixing the target, an arm-to-arm
+ambiguity comparison on this 12-dataset smoke run was printed, so it can no longer be claimed
+that the decision is blind. It is recorded here rather than left out:
+
+```
+top_3 ambiguity, label mechanism, 12 datasets, smoke resolution
+mean_set_val    n=12  S higher 5/12  mean -0.0131  p=0.413   <- primary
+best_val        n=11  S higher 5/11  mean -0.0273  p=0.320
+pool_val_mean   n=12  S higher 5/12  mean -0.0089  p=0.700
+```
+
+Two things follow, and both must be said plainly. First, the ordering of the amendment is
+intact: the target was chosen before this was computed, and the comparison did not change it —
+had it been used to choose, `pool_val_mean` with the smallest negative mean would have been the
+self-serving pick, and it was rejected. Second, **at smoke resolution E3 shows no effect, and
+the point estimate leans the wrong way for H1.** This is 12 of 30 datasets at 2 splits x 3
+draws against the main study's 10 x 20, so it is badly underpowered and should not be read as a
+result. But it is a real signal that **E3 may return H0**, and the paper must be planned so
+that H0 is a publishable outcome rather than a failure — which is what the pre-registered
+reading in `E3_DESIGN.md` section 1 already commits to.
