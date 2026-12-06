@@ -165,11 +165,25 @@ def one_cell(X, y, tr, va, te, seed, single_family: bool,
 
 
 def run(single_family: bool = False, smoke: bool = False,
-        n_datasets: int = 3) -> pd.DataFrame:
+        n_datasets: int = 3, shard: str | None = None) -> pd.DataFrame:
+    """`shard` is "i/n": run only datasets i, i+n, i+2n, ... of the pinned panel.
+
+    Sharding cannot change any recorded value. Every cell's seed is derived by
+    hash from the cell's own coordinates (dataset name, split, n_train, draw,
+    mechanism, amount) and the outer split uses a fixed random_state, so a cell's
+    result does not depend on which datasets ran alongside it or in what order.
+    That is exactly the property the 5 December reproducibility fix installed.
+    Interleaved rather than contiguous so the expensive datasets spread evenly.
+    Verified in SHARD-VERIFICATION.txt.
+    """
     from panel import load_pinned
     datasets, _ = load_pinned()
     if smoke:
         datasets = datasets[:n_datasets]
+    if shard:
+        i, n = (int(x) for x in shard.split("/"))
+        datasets = datasets[i::n]
+        print(f"shard {i}/{n}: {[d.name for d in datasets]}", flush=True)
     n_splits = 2 if smoke else N_TEST_SPLITS
     n_draws = 3 if smoke else N_TRAIN_DRAWS
     pool_name = "single" if single_family else "mixed"
@@ -227,8 +241,17 @@ def run(single_family: bool = False, smoke: bool = False,
 
     frame = pd.DataFrame([asdict(r) for r in rows])
     RESULTS.mkdir(parents=True, exist_ok=True)
-    name = f"e3{'_smoke' if smoke else ''}_{pool_name}.csv"
+    if shard:
+        i, n = (int(x) for x in shard.split("/"))
+        out = RESULTS / "shards"
+        out.mkdir(exist_ok=True)
+        name = f"shards/e3{'_smoke' if smoke else ''}_{pool_name}_{i}of{n}.csv"
+    else:
+        name = f"e3{'_smoke' if smoke else ''}_{pool_name}.csv"
     frame.to_csv(RESULTS / name, index=False)
+    if shard:
+        print(f"wrote {RESULTS / name}  ({len(frame)} rows)")
+        return frame
     (RESULTS / f"meta_e3_{pool_name}.json").write_text(json.dumps(dict(
         seed=SEED_E3, rho_grid=list(RHO_GRID), sigma_grid=list(SIGMA_GRID),
         calibration_tolerance=CALIBRATION_TOLERANCE, min_val_acc=MIN_VAL_ACC,
@@ -243,5 +266,8 @@ if __name__ == "__main__":
     ap.add_argument("--single-family", action="store_true")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--n-datasets", type=int, default=3)
+    ap.add_argument("--shard", type=str, default=None,
+                    help='"i/n": run only datasets i, i+n, ... of the panel')
     a = ap.parse_args()
-    run(single_family=a.single_family, smoke=a.smoke, n_datasets=a.n_datasets)
+    run(single_family=a.single_family, smoke=a.smoke, n_datasets=a.n_datasets,
+        shard=a.shard)

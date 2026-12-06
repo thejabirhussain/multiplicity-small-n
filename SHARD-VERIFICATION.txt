@@ -1,0 +1,6 @@
+SHARD VERIFICATION  --  6 December 2026
+4 pinned datasets, smoke resolution, mixed pool.
+rows: unsharded 1824, 2 shards concatenated 1824
+identical columns: True
+FRAMES EQUAL: True
+sha256(unsharded)=d86987b26b64a196  sha256(sharded)=d86987b26b64a196  match=True
