@@ -26,7 +26,7 @@
   "min_val_acc": 0.55,
   "fixed_val_size": 20,
   "pool": "mixed",
-  "n_rows": 1368,
+  "n_rows": 5472,
   "smoke": true,
   "environment": {
     "python": "3.11.14",

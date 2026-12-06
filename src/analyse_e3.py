@@ -10,6 +10,12 @@ Order of operations, as pre-specified:
   2. Calibrate per (dataset, pool, mechanism): choose the degradation amount
      whose mean VALIDATION accuracy in arm L is closest to arm S's. Validation
      only -- test accuracy is never used to select.
+     AMENDED 6 December 2026 (E3-CALIBRATION-PROBLEM.md section 6): the
+     validation statistic is `mean_set_val`, the mean over the selected set, not
+     `best_val`, the pool maximum. `best_val` carries a winner's-curse bias that
+     is 0.035 larger in arm S than in arm L -- nearly twice the 0.02 tolerance --
+     and that bias points toward the conclusion we want. The two alternatives are
+     reported as sensitivity analyses, never as the primary.
   3. If the best achievable |delta validation accuracy| exceeds 0.02, the
      dataset is reported uncalibratable for that mechanism and excluded from the
      primary test, but listed in full.
@@ -33,6 +39,11 @@ EXCLUDE = {"parkinsons", "sonar"}
 TOL = 0.02
 MIN_VAL_ACC = 0.55
 
+# Primary calibration statistic, amended 6 December 2026. The alternatives are
+# run as sensitivity analyses; the primary is fixed and is not chosen per result.
+CALIB_PRIMARY = "mean_set_val"
+CALIB_SENSITIVITY = ("best_val", "pool_val_mean")
+
 
 def guard(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     before = len(df)
@@ -43,8 +54,14 @@ def guard(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
                       dropped_single_class=int(bad_cls.sum()), after=len(kept))
 
 
-def calibrate(df: pd.DataFrame, rule: str, mechanism: str) -> pd.DataFrame:
-    """Per dataset: pick the amount whose mean validation accuracy matches arm S."""
+def calibrate(df: pd.DataFrame, rule: str, mechanism: str,
+              calib_col: str = CALIB_PRIMARY) -> pd.DataFrame:
+    """Per dataset: pick the amount whose mean validation accuracy matches arm S.
+
+    `calib_col` is the validation statistic matched on. `test_gap` is recorded
+    as a manipulation check only: it uses test accuracy, so it is never allowed
+    to influence which amount is chosen.
+    """
     d = df[(df.rule == rule) & (df.mechanism.isin(["none", mechanism]))]
     rows = []
     for ds, g in d.groupby("dataset"):
@@ -52,12 +69,14 @@ def calibrate(df: pd.DataFrame, rule: str, mechanism: str) -> pd.DataFrame:
         l = g[g.arm == "L"]
         if s.empty or l.empty:
             continue
-        acc_s = s.best_val.mean()
-        prof = l.groupby("amount").best_val.mean()
+        acc_s = s[calib_col].mean()
+        prof = l.groupby("amount")[calib_col].mean()
         gaps = (prof - acc_s).abs()
         amt = float(gaps.idxmin())
+        la = l[l.amount == amt]
         rows.append(dict(dataset=ds, amount=amt, acc_s=acc_s,
                          acc_l=float(prof.loc[amt]), gap=float(gaps.min()),
+                         test_gap=float(s.best_test.mean() - la.best_test.mean()),
                          amb_s=s.ambiguity.mean(),
                          amb_l=l[l.amount == amt].ambiguity.mean(),
                          disc_s=s.discrepancy.mean(),
@@ -127,9 +146,31 @@ def main() -> None:
                 if len(ok):
                     print(f"  set composition (distinct families) S {ok.fam_s.mean():.2f} "
                           f"vs L {ok.fam_l.mean():.2f}")
+                    print(f"  MANIPULATION CHECK: realised mean test-accuracy gap "
+                          f"S-L = {ok.test_gap.mean():+.4f} "
+                          f"(max |gap| {ok.test_gap.abs().max():.4f}); "
+                          f"a positive value means arm S is MORE accurate, which "
+                          f"would bias against H1, not toward it")
                 if len(cal) - len(ok):
                     print(f"  uncalibratable datasets: "
                           f"{sorted(cal[cal.gap > TOL].dataset.tolist())}")
+
+            # Sensitivity: the same test, recalibrated on each rejected statistic.
+            print(f"\n  SENSITIVITY -- top_3 ambiguity under other calibration targets")
+            for col in (CALIB_PRIMARY,) + CALIB_SENSITIVITY:
+                c = calibrate(df, "top_3", mech, calib_col=col)
+                if c.empty:
+                    print(f"    {col:<16} no data")
+                    continue
+                r = test(c, "amb_s", "amb_l")
+                tag = " (PRIMARY)" if col == CALIB_PRIMARY else ""
+                if r is None:
+                    print(f"    {col:<16} not computable"
+                          f"   [{int((c.gap > TOL).sum())} uncalibratable]{tag}")
+                    continue
+                print(f"    {col:<16} n={r['n']:<3} S higher {r['higher_S']}/{r['n']:<3} "
+                      f"mean {r['mean']:+.4f}  p={r['p']:.3e}  "
+                      f"test-gap {c[c.gap <= TOL].test_gap.mean():+.4f}{tag}")
 
     if not any_found:
         print("No E3 output found. Run: .venv/bin/python src/e3.py [--single-family]")
