@@ -118,3 +118,25 @@ A sentence of the following kind belongs in the methods, not in a footnote:
 
 Volunteering this is better than having it found. It also demonstrates the exact discipline
 the paper argues the field is missing.
+
+---
+
+## 6. Verified fixed — 6 December 2026
+
+After the pinned manifest and per-cell seeding (commit `bd99d12`), cell A was run twice,
+independently, on this machine:
+
+```
+rows 76,784 vs 76,784
+TWO INDEPENDENT RUNS BYTE-IDENTICAL: True
+```
+
+All 32 datasets loaded from the manifest with **zero checksum mismatches** across all four
+2×2 runs. The panel is now reproducible from the repository.
+
+**The remaining limit, stated honestly:** this is same-machine determinism. On a different
+machine a different BLAS sums floating point in a different order, which can flip a near-tie
+for the last place in a top-*k* set. The environment is recorded with every run
+(`meta_panel*.json`). The claim the paper can make is that **the conclusions are stable across
+realisations** — demonstrated twice, across a 43,680-cell perturbation and across a pinned
+re-run — not that every cell is bit-identical everywhere.
