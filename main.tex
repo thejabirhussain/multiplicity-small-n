@@ -135,15 +135,24 @@ data, so no model is selected on the numbers by which it is judged.
 
 \paragraph{Datasets.} Candidates were taken from OpenML \citep{vanschoren2014}
 by numeric rules fixed before anything was fitted: binary target, 150 to 1200
-rows, 4 to 80 features, minority class at least 15\%, and no overlap with the
-datasets used in the author's taught coursework. 227 candidates matched, and the
-panel takes them in a deterministic order until 32 have loaded. Two were
-skipped: \texttt{bone\_marrow\_transplant\_children} failed to fetch, and
+rows, 4 to 80 features, and minority class at least 15\%. Nine datasets used in
+the author's taught coursework were excluded by name, so that the two pieces of
+work stay separate. \textbf{227 candidates matched}, and the panel takes them in
+a deterministic order until 32 have loaded.
+
+Three candidates inside that prefix did not enter the panel.
 \texttt{autoPrice} was rejected by a duplicate guard as the same OpenML data as
-\texttt{auto\_price} under a second name. \texttt{parkinsons} and \texttt{sonar}
-appear in an earlier seven-dataset pilot by the same author and are excluded
-from the across-dataset tests to keep those tests out of sample, leaving
-\textbf{30 datasets} for every statistical comparison reported here.
+\texttt{auto\_price} under a second name.
+\texttt{bone\_marrow\_transplant\_children} failed to fetch.
+\texttt{divorce\_prediction} has since been withdrawn from OpenML and now
+returns HTTP 404; it was present in an earlier run of this study and is one of
+the two near-separable counter-examples that run reported, so its loss changes
+the panel's composition and is revisited in Section~\ref{sec:repro}.
+
+\texttt{parkinsons} and \texttt{sonar} are in the panel but are excluded from
+every across-dataset test: both appear in an earlier seven-dataset pilot by the
+same author, and keeping them out of the tests keeps those tests out of sample.
+That leaves \textbf{30 datasets} for every statistical comparison reported here.
 
 The 32 identifiers are pinned in a committed manifest that records each
 dataset's OpenML \texttt{data\_id}, row count, feature count, minority count and
