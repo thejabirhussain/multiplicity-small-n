@@ -1,0 +1,83 @@
+
+================================================================================================
+POOL: mixed      guard dropped 9252 of 227940 cells (low acc 5988, single-class set 5947)
+================================================================================================
+
+--- degradation mechanism: label ---
+rule     outcome       datasets   S higher   mean S-L   Wilcoxon p  uncalib
+------------------------------------------------------------------------------------------------
+top_3    ambiguity           30     10/30     -0.0181  2.210e-02 *        0
+top_3    discrepancy         30     12/30     -0.0080  1.981e-01          0
+top_5    ambiguity           30      7/30     -0.0410  1.457e-03 *        0
+top_5    discrepancy         30     10/30     -0.0214  9.301e-03 *        0
+
+  calibration quality: median |delta val acc| = 0.0026, max among included = 0.0194
+  chosen amounts: [0.0, 0.02, 0.05, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3]
+  set composition (distinct families) S 2.30 vs L 2.33
+  MANIPULATION CHECK: realised mean test-accuracy gap S-L = +0.0014 (max |gap| 0.0324); a positive value means arm S is MORE accurate, which would bias against H1, not toward it
+
+  SENSITIVITY -- top_3 ambiguity under other calibration targets
+    mean_set_val     n=30  S higher 10/30  mean -0.0181  p=2.210e-02  test-gap +0.0014 (PRIMARY)
+    best_val         n=30  S higher 10/30  mean -0.0187  p=4.265e-02  test-gap +0.0014
+    pool_val_mean    n=29  S higher 4/29  mean -0.0306  p=2.172e-04  test-gap +0.0030
+
+--- degradation mechanism: feature ---
+rule     outcome       datasets   S higher   mean S-L   Wilcoxon p  uncalib
+------------------------------------------------------------------------------------------------
+top_3    ambiguity           29     25/29      0.0382  6.478e-06 *        1
+top_3    discrepancy         29     26/29      0.0326  3.368e-06 *        1
+top_5    ambiguity           28     22/28      0.0507  3.663e-05 *        2
+top_5    discrepancy         28     22/28      0.0357  3.180e-05 *        2
+
+  calibration quality: median |delta val acc| = 0.0037, max among included = 0.0198
+  chosen amounts: [0.0, 0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.3]
+  set composition (distinct families) S 2.30 vs L 2.17
+  MANIPULATION CHECK: realised mean test-accuracy gap S-L = -0.0003 (max |gap| 0.0462); a positive value means arm S is MORE accurate, which would bias against H1, not toward it
+  uncalibratable datasets: ['fri_c1_250_5']
+
+  SENSITIVITY -- top_3 ambiguity under other calibration targets
+    mean_set_val     n=29  S higher 25/29  mean +0.0382  p=6.478e-06  test-gap -0.0003 (PRIMARY)
+    best_val         n=28  S higher 24/28  mean +0.0375  p=2.052e-05  test-gap -0.0017
+    pool_val_mean    n=29  S higher 23/29  mean +0.0305  p=7.731e-05  test-gap +0.0067
+
+================================================================================================
+POOL: single      guard dropped 28677 of 227964 cells (low acc 24264, single-class set 25441)
+================================================================================================
+
+--- degradation mechanism: label ---
+rule     outcome       datasets   S higher   mean S-L   Wilcoxon p  uncalib
+------------------------------------------------------------------------------------------------
+top_3    ambiguity           29     11/29     -0.0130  6.229e-02          1
+top_3    discrepancy         29     11/29     -0.0111  5.623e-02          1
+top_5    ambiguity           30     16/30     -0.0105  5.978e-01          0
+top_5    discrepancy         30     16/30     -0.0079  6.554e-01          0
+
+  calibration quality: median |delta val acc| = 0.0018, max among included = 0.0161
+  chosen amounts: [0.02, 0.05, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3]
+  set composition (distinct families) S 1.00 vs L 1.00
+  MANIPULATION CHECK: realised mean test-accuracy gap S-L = -0.0024 (max |gap| 0.0283); a positive value means arm S is MORE accurate, which would bias against H1, not toward it
+  uncalibratable datasets: ['planning-relax']
+
+  SENSITIVITY -- top_3 ambiguity under other calibration targets
+    mean_set_val     n=29  S higher 11/29  mean -0.0130  p=6.229e-02  test-gap -0.0024 (PRIMARY)
+    best_val         n=29  S higher 12/29  mean -0.0116  p=1.207e-01  test-gap -0.0004
+    pool_val_mean    n=30  S higher 9/30  mean -0.0165  p=1.454e-02  test-gap +0.0109
+
+--- degradation mechanism: feature ---
+rule     outcome       datasets   S higher   mean S-L   Wilcoxon p  uncalib
+------------------------------------------------------------------------------------------------
+top_3    ambiguity           27     22/27      0.0136  1.843e-04 *        3
+top_3    discrepancy         27     22/27      0.0116  4.272e-04 *        3
+top_5    ambiguity           27     22/27      0.0321  1.843e-04 *        3
+top_5    discrepancy         27     23/27      0.0259  1.253e-04 *        3
+
+  calibration quality: median |delta val acc| = 0.0042, max among included = 0.0182
+  chosen amounts: [0.0, 0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.3]
+  set composition (distinct families) S 1.00 vs L 1.00
+  MANIPULATION CHECK: realised mean test-accuracy gap S-L = -0.0073 (max |gap| 0.0413); a positive value means arm S is MORE accurate, which would bias against H1, not toward it
+  uncalibratable datasets: ['autoHorse', 'planning-relax', 'triazines']
+
+  SENSITIVITY -- top_3 ambiguity under other calibration targets
+    mean_set_val     n=27  S higher 22/27  mean +0.0136  p=1.843e-04  test-gap -0.0073 (PRIMARY)
+    best_val         n=27  S higher 21/27  mean +0.0111  p=6.451e-03  test-gap -0.0110
+    pool_val_mean    n=26  S higher 21/26  mean +0.0187  p=1.444e-03  test-gap +0.0117

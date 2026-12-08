@@ -26,8 +26,11 @@
   "min_val_acc": 0.55,
   "fixed_val_size": 20,
   "pool": "mixed",
-  "n_rows": 5472,
-  "smoke": true,
+  "n_rows": 243140,
+  "n_datasets": 32,
+  "smoke": false,
+  "sharded": 8,
+  "sha256": "05ffbdfd0357fafb2b1bc971d7adbbee3c8a7367af55d5c19d5581ecf71f35c8",
   "environment": {
     "python": "3.11.14",
     "platform": "macOS-26.2-arm64-arm-64bit",
