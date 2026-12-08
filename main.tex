@@ -157,9 +157,10 @@ That leaves \textbf{30 datasets} for every statistical comparison reported here.
 The 32 identifiers are pinned in a committed manifest that records each
 dataset's OpenML \texttt{data\_id}, row count, feature count, minority count and
 a SHA-256 checksum over the cleaned design matrix and label vector. The loader
-reads exactly those identifiers and raises on a failed fetch rather than
-substituting the next candidate. Section~\ref{sec:repro} explains why this is
-not a formality.
+reads exactly those identifiers. A failed fetch raises an error; the loader
+never substitutes the next candidate. Section~\ref{sec:repro} gives the reason:
+in an earlier version it did substitute, and the panel stopped being
+reproducible.
 
 \paragraph{Candidate pools.} The main pool holds twelve classifiers spanning
 linear, kernel, instance-based, tree and probabilistic families, each inside a
@@ -170,7 +171,7 @@ trees at depth $\in \{3, 5\}$, and a 100-tree random forest. Implementation is
 scikit-learn \citep{pedregosa2011}.
 
 A heterogeneous pool invites an obvious objection: that what is being measured
-is disagreement between model families rather than anything about the data. We
+is disagreement between model families, and says nothing about the data. We
 therefore run everything a second time on a \textbf{single-family pool} of
 twelve $\ell_2$-regularised logistic regressions with
 $C$ on a log grid from $10^{-3}$ to $10^{3}$, identical in every other respect.
@@ -202,8 +203,8 @@ Section~\ref{sec:confound} requires:
 \item \textbf{Degeneracy rate}: the share of cells in which the selected set
       contains exactly one model. In such a cell ambiguity is identically zero,
       not because the near-optimal models agree but because there is only one of
-      them. The quantity recorded is then set occupancy rather than
-      disagreement. Under top-$k$ the degeneracy rate is zero by construction.
+      them. The quantity recorded is then set occupancy, and disagreement has
+      dropped out of it. Under top-$k$ the degeneracy rate is zero by construction.
 \end{itemize}
 
 We also record, per cell, the size of the selected set, the number of distinct
@@ -267,8 +268,8 @@ are never touched. Two mechanisms are used, and this turns out to matter:
 \begin{itemize}
 \itemsep2pt
 \item \textbf{label flips}: a fraction $\rho$ of training labels is flipped
-      uniformly at random, $\rho \in \{0, 0.02, 0.05, 0.08, 0.12, 0.16, 0.20,
-      0.25, 0.30\}$.
+      uniformly at random, with $\rho$ taking the nine values
+      $0$, $0.02$, $0.05$, $0.08$, $0.12$, $0.16$, $0.20$, $0.25$ and $0.30$.
 \item \textbf{feature noise}: Gaussian noise of standard deviation $\sigma$ is
       added to each feature, in units of that feature's own training-split
       standard deviation, so the scale means the same thing on every dataset.
@@ -332,7 +333,7 @@ constants were fixed before any result was inspected, and the two seeds
 sweep) are recorded in the repository.
 
 We report effect sizes and counts alongside every $p$-value, and we lead with
-the most conservative cell of the $2\times2$ rather than the most favourable.
+the most conservative cell of the $2\times2$.
 
 % ---------------------------------------------------------------------------
 \subsection{Reproducibility}
@@ -340,7 +341,7 @@ the most conservative cell of the $2\times2$ rather than the most favourable.
 % ---------------------------------------------------------------------------
 
 An earlier version of this pipeline was not reproducible from its own
-repository, and we report that rather than quietly repairing it. Re-running the
+repository. We report that, with the numbers, instead of repairing it quietly. Re-running the
 panel with the seed unchanged reproduced only part of it: of 74{,}384 cells
 matched on their coordinates, 43{,}680 differed in ambiguity, by up to 0.83.
 
@@ -352,7 +353,7 @@ shared random stream in iteration order, so one substitution early in the list
 re-randomised everything after it.
 
 Both are fixed. The panel is pinned by the manifest described above, and a
-missing dataset is now an error rather than a substitution. Each cell's seed is
+missing dataset now raises an error. Each cell's seed is
 derived from a BLAKE2b hash of its own coordinates --- dataset name, test split,
 training size, draw index, and for the interventional sweep the mechanism and
 amount --- so a cell's seed depends on nothing but its own identity. After the
@@ -361,7 +362,7 @@ datasets loaded from the manifest with no checksum mismatch.
 
 Per-cell seeding has a second consequence we rely on: cells are independent of
 the order in which they are computed, so the interventional sweep can be split
-across processes. We verified this rather than assuming it, by running four
+across processes. We checked it: we ran four
 datasets both as one process and as two shards and confirming the concatenated
 output was byte-identical with the same SHA-256.
 
@@ -374,131 +375,208 @@ and once across the pinned re-run --- not that every cell is identical
 everywhere.
 
 % ===========================================================================
-\section{The effect, with set size held fixed}
-\label{sec:main}
+\section{The selection rule decides what you measure}
+\label{sec:rule}
 % ===========================================================================
 
-Table~\ref{tab:main} gives the result. Under both top-$k$ rules, and for both ambiguity and
-discrepancy, the measure is higher at the smallest training size than at the largest in 27 or 28
-of 30 datasets, and the within-dataset trend against $n$ is strongly negative.
+Every number in this section comes from the same model fits. Only the rule that
+picks the near-optimal set changes. Any difference between the rows below is
+therefore a property of the rule.
 
 \begin{table}[ht]
 \centering
-\caption{Across-dataset comparison, smallest against largest training size, 30 datasets. Set size
-is exactly $k$ at every $n$. Wilcoxon signed-rank, dataset as unit.}
-\label{tab:main}
 \small
-\begin{tabular}{llcccc}
+\caption{Ambiguity at the smallest training size against the largest, dataset as
+the unit, 30 datasets. Wilcoxon signed-rank; $\rho$ is the median within-dataset
+Spearman correlation with $n$. ``Singleton'' is the share of cells in which the
+selected set held exactly one model, where ambiguity is zero by construction.}
+\label{tab:rule}
+\begin{tabular}{llrrrrr}
 \toprule
-Rule & Measure & Higher at small $n$ & Mean difference & Wilcoxon $p$ & Median $\rho$ vs $n$ \\
+Cell & Rule & Higher at small $n$ & Mean diff & $p$ & $\rho$ & Singleton \\
 \midrule
-top-3 & ambiguity   & 28/30 & $+0.0373$ & $4.7 \times 10^{-7}$ & $-0.935$ \\
-top-3 & discrepancy & 27/30 & $+0.0342$ & $3.9 \times 10^{-7}$ & $-0.943$ \\
-top-5 & ambiguity   & 28/30 & $+0.0599$ & $5.7 \times 10^{-7}$ & $-0.943$ \\
-top-5 & discrepancy & 28/30 & $+0.0452$ & $2.0 \times 10^{-6}$ & $-0.943$ \\
+A base        & top-3          & 30/30 & $+0.0455$ & $1.9\times10^{-9}$  & $-0.914$ & 0.0\% \\
+              & top-5          & 29/30 & $+0.0677$ & $1.0\times10^{-7}$  & $-0.943$ & 0.0\% \\
+              & $\epsilon=0.05$& 20/30 & $+0.0108$ & $0.070$             & $-0.229$ & 17.1\% \\
+              & $\epsilon=0.01$& 19/30 & $+0.0094$ & $0.015$             & $-0.600$ & 51.3\% \\
+\midrule
+B fixed val.  & top-3          & 29/30 & $+0.0440$ & $2.1\times10^{-6}$  & $-0.943$ & 0.0\% \\
+              & top-5          & 29/30 & $+0.0647$ & $1.3\times10^{-7}$  & $-0.943$ & 0.0\% \\
+              & $\epsilon=0.05$& 18/30 & $+0.0100$ & $0.055$             & $-0.171$ & 18.9\% \\
+              & $\epsilon=0.01$& \textbf{8/30} & $\mathbf{-0.0067}$ & $\mathbf{0.0081}$ & $+0.229$ & 46.6\% \\
+\midrule
+C single fam. & top-3          & 27/30 & $+0.0256$ & $4.7\times10^{-8}$  & $-0.829$ & 0.0\% \\
+              & $\epsilon=0.05$& 27/30 & $+0.0168$ & $3.5\times10^{-5}$  & $-0.514$ & 6.4\% \\
+              & $\epsilon=0.01$& 26/30 & $+0.0138$ & $3.9\times10^{-7}$  & $-0.771$ & 30.1\% \\
+\midrule
+D both        & top-3          & 27/30 & $+0.0184$ & $8.0\times10^{-8}$  & $-0.714$ & 0.0\% \\
+              & $\epsilon=0.05$& 26/30 & $+0.0176$ & $1.1\times10^{-5}$  & $-0.771$ & 7.4\% \\
+              & $\epsilon=0.01$& 19/30 & $+0.0039$ & $0.039$             & $-0.257$ & 26.2\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The trend is not merely a difference between endpoints. Under top-5, eleven of the 30 datasets
-have $\rho = -1.000$: ambiguity falls at every one of the six steps of the size grid without a
-single reversal. Under top-3, eight do.
+\paragraph{Under a fixed-size rule the result is stable.} Ambiguity under top-3
+is higher at the smallest training size in every one of the 30 datasets in the
+base cell, and in 27 of 30 in the strictest cell, where the validation set is
+held at 20 points and the pool contains one model family. Applying both controls
+takes the effect from 0.046 to 0.018, so about 60\% of the magnitude in the base
+cell depends on them; restricting the pool to one family accounts for most of
+that on its own (0.046 to 0.026, a 44\% reduction). The remaining 0.018 survives
+both. We therefore lead with
+cell D: \textbf{0.018 absolute, a 23.9\% relative decline, $p=8.0\times10^{-8}$}.
 
-The magnitudes are large enough to matter. Under top-3, median ambiguity is 0.176 at the smallest
-training size against 0.126 at the largest, a median relative increase of 24.2\%. At the small end,
-the median dataset has about one test case in six on which three near-optimal models do not agree.
+\paragraph{Under an $\epsilon$-ball the same fits give a different answer.} In
+cell B at $\epsilon=0.01$ the test is significant in the \emph{opposite}
+direction: ambiguity is higher at the \emph{largest} training size in 22 of 30
+datasets, mean $-0.0067$, $p=0.0081$. The within-dataset correlation changes
+sign as well, from $-0.943$ under top-3 to $+0.229$. Nothing about the models
+changed. One rule reports a strong effect in one direction and the other reports
+a weaker one in the other.
 
-\paragraph{The two datasets that go the other way.} Both are reported rather than dropped, and
-both go the same way under top-3 and top-5. \texttt{divorce\_prediction} has ambiguity between
-0.003 and 0.030 throughout: the classes are very nearly separable, so there is almost no
-disagreement to measure at any size, and the direction of a difference this small is not
-meaningful. \texttt{analcatdata\_gsssexsurvey} is a genuine counter-example, with ambiguity rising
-from 0.207 to 0.234 under top-3 ($\rho = +0.314$). We have no account of why.
+At $\epsilon=0.05$ the rule reports no effect at all in cells A and B
+($p=0.070$ and $p=0.055$), on exactly the data where top-3 reaches
+$p=1.9\times10^{-9}$.
 
 % ===========================================================================
-\section{The $\epsilon$-ball result is a null, and it moves with the tolerance}
-\label{sec:null}
+\section{Why: the near-optimal set collapses, and it collapses unevenly}
+\label{sec:why}
 % ===========================================================================
 
-The $\epsilon$-ball criterion is the one the literature uses, and it was the design we ran first.
-It does not produce the result above. Table~\ref{tab:null} gives the same comparison under both
-tolerances.
+The last column of Table~\ref{tab:rule} contains the explanation. Under
+$\epsilon=0.01$ the selected set holds exactly one model in 51.3\% of cells in
+cell A and 46.6\% in cell B. In such a cell ambiguity is zero because there is
+nothing for the set to disagree with. The metric has stopped measuring
+disagreement and started measuring whether a second model cleared the
+threshold. Under top-$k$ this cannot happen: the set holds $k$ models in every
+cell.
+
+\paragraph{Significance tracks the degeneracy rate, not the effect.} Read the
+$\epsilon=0.05$ rows across the four cells. In A and B, where 17--19\% of cells
+are degenerate, the rule finds nothing. In C and D, where 6--7\% are, it finds
+the effect at $3.5\times10^{-5}$ and $1.1\times10^{-5}$ --- on data where the
+top-3 effect is \emph{smaller}, not larger. The rule performs best where it
+collapses least, irrespective of how large the underlying effect is.
+
+\paragraph{Removing the degenerate cells restores the result, and removes the
+reversal.} If collapse is the cause, excluding the cells where it happened
+should change the answer; if the $\epsilon$-ball were simply measuring something
+real that top-$k$ misses, it should not. We recompute the same test on the cells
+whose selected set held at least two models:
 
 \begin{table}[ht]
 \centering
-\caption{The same comparison under the $\epsilon$-ball criterion, same 30 datasets, same fits.}
-\label{tab:null}
 \small
-\begin{tabular}{llcccc}
+\caption{The same test, before and after excluding cells whose selected set held
+one model. Dataset as the unit, 30 datasets.}
+\label{tab:degen}
+\begin{tabular}{llrr}
 \toprule
-Rule & Measure & Higher at small $n$ & Mean difference & Wilcoxon $p$ & Median $\rho$ vs $n$ \\
+Cell & Rule & All cells & Degenerate cells excluded \\
 \midrule
-$\epsilon = 0.01$ & ambiguity   & 20/30 & $+0.0099$ & $0.021$ & $-0.600$ \\
-$\epsilon = 0.01$ & discrepancy & 20/30 & $+0.0074$ & $0.026$ & $-0.514$ \\
-$\epsilon = 0.05$ & ambiguity   & 18/30 & $+0.0088$ & $0.152$ & $-0.057$ \\
-$\epsilon = 0.05$ & discrepancy & 21/30 & $+0.0115$ & $0.007$ & $-0.257$ \\
+A base       & $\epsilon=0.05$ & 20/30, $p=0.070$   & 26/30, $p=9.9\times10^{-5}$ \\
+A base       & $\epsilon=0.01$ & 19/30, $p=0.015$   & 23/30, $p=2.8\times10^{-3}$ \\
+B fixed val. & $\epsilon=0.05$ & 18/30, $p=0.055$   & 24/30, $p=3.1\times10^{-5}$ \\
+B fixed val. & $\epsilon=0.01$ & \textbf{8/30}, $p=0.0081$ & \textbf{16/30}, $p=0.935$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Read the table honestly and it says three things. The effect is weak at $\epsilon = 0.01$.
-It is absent for ambiguity at $\epsilon = 0.05$. And at $\epsilon = 0.05$ ambiguity and discrepancy
-disagree with each other, one at $p = 0.152$ and the other at $p = 0.007$, on identical model fits.
+Both non-significant results become significant, at $9.9\times10^{-5}$ and
+$3.1\times10^{-5}$. The reversal in cell B does not survive at all: 8/30 and
+$p=0.0081$ become 16/30 and $p=0.935$, a mean difference of $-0.0007$. The
+reversed result was produced by the degenerate cells. It was not a competing
+finding about the data.
 
-An effect that appears or disappears depending on a tolerance nobody has a principled way to choose
-is not a finding. Had we reported only $\epsilon = 0.01$, or only discrepancy at $\epsilon = 0.05$,
-we could have claimed a result from this table. We do not think that claim would have been real.
+This is the paper's first claim. \textbf{An $\epsilon$-ball can report a
+significant effect in the wrong direction, and the reason is that the rate at
+which its set collapses is itself a function of the variable under study.} A
+practitioner who reports ambiguity under a tolerance, and does not report how
+often the set held one model, cannot tell which of the two they have measured.
 
 % ===========================================================================
-\section{Why: the $\epsilon$-ball changes size with $n$}
-\label{sec:confound}
+\section{Matching on accuracy does not fix it}
+\label{sec:e3}
 % ===========================================================================
 
-An $\epsilon$-ball does not have a fixed number of members. It admits whatever models happen to
-fall within $\epsilon$ of the best validation score, and how many models that is depends on how
-tightly the pool is bunched, which depends on $n$. So the quantity being compared across sample
-sizes is not the same quantity.
+The obvious objection to Section~\ref{sec:rule} is that smaller training sets
+produce less accurate models, and less accurate models disagree more, so the
+whole effect is accuracy wearing a different label. That objection assumes
+multiplicity is a function of accuracy. It is not, and the interventional
+experiment of Section~\ref{sec:method-e3} shows why.
 
-The data show this directly, and show that the direction is not even constant:
+\begin{table}[ht]
+\centering
+\small
+\caption{Arm S (small, clean) against arm L (large, degraded to match arm S's
+validation accuracy), ambiguity under top-3. ``Test gap'' is the realised
+difference in test accuracy between the matched arms, reported as a
+manipulation check and never used for calibration.}
+\label{tab:e3}
+\begin{tabular}{llrrrr}
+\toprule
+Pool & Degradation & S higher & Mean S$-$L & $p$ & Test gap \\
+\midrule
+12 families & label flips   & 10/30 & $-0.0181$ & $0.022$             & $+0.0014$ \\
+12 families & feature noise & 25/29 & $+0.0382$ & $6.5\times10^{-6}$  & $-0.0003$ \\
+1 family    & label flips   & 11/29 & $-0.0130$ & $0.062$             & $-0.0024$ \\
+1 family    & feature noise & 22/27 & $+0.0136$ & $1.8\times10^{-4}$  & $-0.0073$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\begin{itemize}
-\itemsep2pt
-\item At $\epsilon = 0.05$ the set \emph{grows} with $n$ --- positive $\rho$ between set size and
-      $n$ in 28 of 30 datasets, median $\rho = +0.604$, mean size rising from 4.08 at the smallest
-      training size to 4.90 at the largest.
-\item At $\epsilon = 0.01$ the set \emph{shrinks} with $n$ --- negative $\rho$ in 24 of 30
-      datasets, median $\rho = -0.433$.
-\item Under top-3 and top-5, set size is exactly 3.00 and 5.00 at every training size in every
-      dataset, by construction.
-\end{itemize}
+\paragraph{The two mechanisms disagree, and both are significant.} Calibration
+worked: the median absolute gap in validation accuracy between the arms is
+0.0018 to 0.0042, and the realised test-accuracy gap never exceeds 0.008 in
+magnitude. The arms are matched. Yet degrading by flipping labels leaves arm L
+with \emph{more} ambiguity than the small clean arm, and degrading by adding
+feature noise leaves it with \emph{less}.
 
-And set size drives ambiguity. Within each dataset, across all 600 raw cells, ambiguity correlates
-with the number of models in the selected set at median $\rho = +0.910$ at $\epsilon = 0.01$ and
-median $\rho = +0.769$ at $\epsilon = 0.05$, positive in 30 of 30 datasets at both tolerances.
-A larger set disagrees more, in part, simply because it has more members that can disagree.
+\paragraph{The comparison that avoids arm S entirely.} The two arm-L conditions
+share a dataset, a training-set size, and an accuracy. They differ only in how
+the degradation was applied, so they can be compared directly:
 
-This accounts for the pattern in Table~\ref{tab:null}. At $\epsilon = 0.01$ the set shrinks as $n$
-grows, which pushes ambiguity down at large $n$ in the same direction as any real effect and
-inflates the apparent result; at $\epsilon = 0.05$ the set grows as $n$ grows, which pushes
-ambiguity up at large $n$ and masks it. The two tolerances disagree because the confound points
-opposite ways. We offer this as the explanation the data support, not as something we have
-established causally; the correlations are observational and set size is not experimentally
-manipulated within a tolerance.
+\begin{center}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Pool & Rule & Label arm higher & Mean difference & $p$ & Accuracy difference \\
+\midrule
+12 families & top-3 & \textbf{28/29} & $+0.0547$ & $1.1\times10^{-8}$ & $+0.0024$ \\
+12 families & top-5 & 27/28 & $+0.0946$ & $3.7\times10^{-8}$ & $-0.0021$ \\
+1 family    & top-3 & 22/27 & $+0.0238$ & $2.6\times10^{-5}$ & $+0.0041$ \\
+1 family    & top-5 & 23/27 & $+0.0361$ & $3.8\times10^{-6}$ & $-0.0010$ \\
+\bottomrule
+\end{tabular}
+\end{center}
 
-The pilot run on seven clinical datasets, with larger training sizes available, shows the same
-mechanism more starkly. On \texttt{pima\_diabetes} at $\epsilon = 0.05$ the selected set grows from
-3.06 models at $n = 23$ to 8.02 at $n = 318$, and ambiguity tracks set size at $\rho = +0.741$
-across 600 cells; at $\epsilon = 0.01$ the set grows from 1.69 to 2.62 and $\rho = +0.895$.
-A set that more than doubles in size across the range of $n$ being compared cannot support a
-statement about how disagreement varies with $n$.
+\textbf{At the same sample size and the same accuracy, ambiguity differs by
+0.055 according to what caused the inaccuracy}, in 28 of 29 datasets, and the
+result holds inside a single model class. This is the paper's second claim, and
+it is established by intervention: the degradation was assigned by us, not
+observed.
 
-\paragraph{The consequence beyond this study.} Ambiguity and discrepancy are defined relative to a
-set, and the standard way of forming that set produces sets of data-dependent size. Two papers
-reporting ambiguity of, say, 0.15 may be reporting disagreement among three models or among ten.
-We therefore think published multiplicity figures are not comparable across papers unless the size
-of the Rashomon set is reported alongside them, and in the work we have read it usually is not.
-Reporting it costs nothing. We would also suggest reporting a fixed-size rule next to the
-$\epsilon$-ball, since both can be computed from the same fits at no extra cost.
+The selected sets are compositionally almost identical across the two arms
+(2.30 against 2.33 distinct model families), so the difference is not that a
+different kind of model was chosen.
+
+\paragraph{What this settles, and what it does not.} It settles the objection.
+Three conditions matched on accuracy --- small and clean, large with flipped
+labels, large with noisy features --- have significantly different ambiguity, so
+accuracy does not determine multiplicity and cannot by itself explain
+Section~\ref{sec:rule}.
+
+It does not settle the direction of the sample-size effect, and we will not
+claim that it does. Arm S sits between the two arm-L conditions:
+\[
+\text{L(feature noise)} \;<\; \text{S (small, clean)} \;<\; \text{L(label flips)}
+\]
+Arm S differs from each arm L in two ways at once, its size and the presence of
+a degradation, and the design cannot separate them. Reporting the feature-noise
+arm alone would support the hypothesis we began with; reporting the label arm
+alone would contradict it. Both were pre-registered, both calibrated, and both
+are reported. The experiment was designed before either outcome was known, and
+its three pre-registered readings did not anticipate this one.
 
 % ===========================================================================
 \section{The aggregate view moves as well}
