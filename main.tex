@@ -115,59 +115,254 @@ This paper asks whether that is true. The contributions are:
 
 % ===========================================================================
 \section{Method}
+\label{sec:method}
 % ===========================================================================
 
-\paragraph{Design.} For each dataset we fix a held-out test set, draw a training subsample of
-size $n$, fit a pool of candidate classifiers on that subsample, select a near-optimal set on a
-validation split, and measure the disagreement of the selected set on the test set. The test set
-never changes size, so nothing in the measurement varies with $n$ except what we intend to vary.
-Selection always uses validation data and measurement always uses test data, so no model is
-selected on the numbers by which it is judged.
+Three things are measured in this paper, and they need different designs. The
+first is observational: how measured multiplicity varies with training-set size.
+The second is a comparison of two selection rules on identical model fits. The
+third is interventional: what happens to multiplicity when accuracy is forced to
+a chosen value by degrading the training data. The common apparatus is described
+first, then each design in turn.
 
-\paragraph{Candidate pool.} Twelve classifiers spanning linear, kernel, instance-based, tree and
-probabilistic families, each inside a pipeline with standardisation: logistic regression at
-$C \in \{0.1, 1, 10\}$, linear discriminant analysis, Gaussian naive Bayes, $k$-nearest
-neighbours at $k \in \{3, 5\}$, RBF support vector machines at $C \in \{1, 10\}$, decision trees
-at depth $\in \{3, 5\}$, and a 100-tree random forest. The pool is deliberately heterogeneous.
-Multiplicity that appears only between random seeds of one model family is a weaker claim than
-multiplicity across families. Implementation is scikit-learn \citep{pedregosa2011}.
+\paragraph{Common design.} For each dataset we fix a held-out test set, draw a
+training subsample of size $n$, fit a pool of candidate classifiers on that
+subsample, select a near-optimal set using a validation split, and measure the
+disagreement of the selected set on the test set. The test set never changes
+size, so nothing in the measurement varies with $n$ except what we intend to
+vary. Selection always uses validation data and measurement always uses test
+data, so no model is selected on the numbers by which it is judged.
 
-\paragraph{Selection rules.} Two families, run side by side on identical fits:
+\paragraph{Datasets.} Candidates were taken from OpenML \citep{vanschoren2014}
+by numeric rules fixed before anything was fitted: binary target, 150 to 1200
+rows, 4 to 80 features, minority class at least 15\%, and no overlap with the
+datasets used in the author's taught coursework. 227 candidates matched, and the
+panel takes them in a deterministic order until 32 have loaded. Two were
+skipped: \texttt{bone\_marrow\_transplant\_children} failed to fetch, and
+\texttt{autoPrice} was rejected by a duplicate guard as the same OpenML data as
+\texttt{auto\_price} under a second name. \texttt{parkinsons} and \texttt{sonar}
+appear in an earlier seven-dataset pilot by the same author and are excluded
+from the across-dataset tests to keep those tests out of sample, leaving
+\textbf{30 datasets} for every statistical comparison reported here.
+
+The 32 identifiers are pinned in a committed manifest that records each
+dataset's OpenML \texttt{data\_id}, row count, feature count, minority count and
+a SHA-256 checksum over the cleaned design matrix and label vector. The loader
+reads exactly those identifiers and raises on a failed fetch rather than
+substituting the next candidate. Section~\ref{sec:repro} explains why this is
+not a formality.
+
+\paragraph{Candidate pools.} The main pool holds twelve classifiers spanning
+linear, kernel, instance-based, tree and probabilistic families, each inside a
+pipeline with standardisation: logistic regression at $C \in \{0.1, 1, 10\}$,
+linear discriminant analysis, Gaussian naive Bayes, $k$-nearest neighbours at
+$k \in \{3, 5\}$, RBF support vector machines at $C \in \{1, 10\}$, decision
+trees at depth $\in \{3, 5\}$, and a 100-tree random forest. Implementation is
+scikit-learn \citep{pedregosa2011}.
+
+A heterogeneous pool invites an obvious objection: that what is being measured
+is disagreement between model families rather than anything about the data. We
+therefore run everything a second time on a \textbf{single-family pool} of
+twelve $\ell_2$-regularised logistic regressions with
+$C$ on a log grid from $10^{-3}$ to $10^{3}$, identical in every other respect.
+Results are reported for both pools throughout, and the single-family pool is
+treated as the stricter test.
+
+\paragraph{Selection rules.} Two families, run side by side on identical fits,
+so that any difference between them is attributable to the rule alone:
+
 \begin{itemize}
 \itemsep2pt
-\item \textbf{$\epsilon$-ball}, following \citet{marx2020}: keep every model whose validation
-      balanced accuracy is within $\epsilon$ of the best, for $\epsilon \in \{0.01, 0.05\}$. The
-      resulting set has a size that the data determines.
-\item \textbf{top-$k$}: keep the $k$ best models on validation balanced accuracy, for
-      $k \in \{3, 5\}$. The set has exactly $k$ members at every $n$, by construction.
+\item \textbf{$\epsilon$-ball}, following \citet{marx2020}: keep every model
+      whose validation balanced accuracy is within $\epsilon$ of the best, for
+      $\epsilon \in \{0.01, 0.05\}$. The size of the resulting set is determined
+      by the data and is not controlled.
+\item \textbf{top-$k$}: keep the $k$ best models on validation balanced
+      accuracy, for $k \in \{3, 5\}$. The set has exactly $k$ members in every
+      cell, by construction.
 \end{itemize}
 
-\paragraph{Measures.} Ambiguity is the share of test points on which the selected set does not
-agree. Discrepancy is the largest share of test predictions that flip against the model that
-scored best on validation. Score spread is the range of test balanced accuracy inside the
-selected set --- the aggregate view, and the only one of the three a practitioner normally sees.
+\paragraph{Measures.} \emph{Ambiguity} is the share of test points on which the
+selected set does not agree. \emph{Discrepancy} is the largest share of test
+predictions that flip against the model that scored best on validation. To these
+two standard quantities we add a third, which the analysis in
+Section~\ref{sec:confound} requires:
 
-\paragraph{Sampling.} Six training sizes per dataset on a geometric grid, five independent test
-splits (test fraction 0.30), and twenty training subsamples per (test split, size) cell: 600 cells
-per dataset and rule, 76{,}792 rows in all. Training sizes range from 20 to 131 across the panel.
-Draws within a cell share a test set and are therefore averaged before any test is applied. The
-unit of analysis is the dataset, not the draw.
+\begin{itemize}
+\itemsep2pt
+\item \textbf{Degeneracy rate}: the share of cells in which the selected set
+      contains exactly one model. In such a cell ambiguity is identically zero,
+      not because the near-optimal models agree but because there is only one of
+      them. The quantity recorded is then set occupancy rather than
+      disagreement. Under top-$k$ the degeneracy rate is zero by construction.
+\end{itemize}
 
-\paragraph{Datasets.} Selected from OpenML \citep{vanschoren2014} by numeric rules fixed before
-anything was fitted: binary target, 150 to 1200 rows, 4 to 80 features, minority class at least
-15\%, and no overlap with the datasets used in the author's taught coursework. 227 candidates
-matched. The panel takes them in a deterministic order until 32 have loaded. Two were skipped:
-\texttt{bone\_marrow\_transplant\_children} failed to fetch, and \texttt{autoPrice} was rejected
-by a duplicate guard as the same OpenML data as \texttt{auto\_price} under a second name.
-\texttt{parkinsons} and \texttt{sonar} appear in an earlier seven-dataset pilot by the same author
-and are excluded from the across-dataset tests to keep those tests out of sample, leaving
-\textbf{30 datasets}.
+We also record, per cell, the size of the selected set, the number of distinct
+model families within it, the validation accuracy of the best model, the mean
+validation accuracy over the selected set, the mean validation accuracy over the
+whole pool, and whether any selected model predicts a single class. These were
+instrumented before the analyses that use them, and the instrumented pipeline
+was checked against the original by re-running a subset and confirming the
+pre-existing columns were unchanged.
 
-\paragraph{Statistics.} The across-dataset comparison is a Wilcoxon signed-rank test on the paired
-per-dataset means at the smallest and largest training size, with the dataset as the unit.
-Within-dataset trend is Spearman's $\rho$ between $n$ and the measure. Tests are computed on
-unrounded cell means. All constants were fixed before any result was inspected
-(\texttt{SEED = 20261103}).
+% ---------------------------------------------------------------------------
+\subsection{The observational panel}
+% ---------------------------------------------------------------------------
+
+Six training sizes per dataset on a geometric grid, five independent test splits
+(test fraction 0.30), and twenty training subsamples per (test split, size)
+cell: 600 cells per dataset and rule, and \textbf{76{,}784 rows} across the
+panel. Training sizes run from 20 to 131. The floor is the larger of 20 and
+eight per minority observation, below which a stratified split cannot also hold
+out a validation set containing both classes.
+
+Draws within a cell share a test set and are therefore averaged before any test
+is applied. \textbf{The unit of analysis is the dataset}, never the draw.
+
+\paragraph{Two controls, run as a $2\times2$.} Two confounds were identified
+before the results were analysed and pre-registered as a factorial design.
+\emph{Validation-set size}: in the base configuration the validation split grows
+with $n$, so a larger training set is also selected on more evidence, and
+selection is therefore less noisy. We re-run with the validation set held at
+\textbf{20 points for every $n$}. \emph{Pool heterogeneity}: the single-family
+pool above. The four cells --- base, fixed validation, single family, and both
+--- are reported together, and the pre-registration fixing the primary outcome
+and the reading of each cell was committed before the cells were run.
+
+% ---------------------------------------------------------------------------
+\subsection{The interventional experiment}
+\label{sec:method-e3}
+% ---------------------------------------------------------------------------
+
+The observational panel cannot settle whether sample size acts on multiplicity
+other than through accuracy. The natural move, conditioning on measured
+accuracy, does not work: accuracy at small $n$ is estimated with more noise, so
+matching on the observed value leaves the small-$n$ arm with lower \emph{true}
+accuracy, and the resulting bias points toward the hypothesis. Two earlier
+attempts of ours failed for exactly this reason and are not reported as results.
+
+We therefore stop conditioning and manipulate instead. Within each test split,
+two arms are compared:
+
+\begin{itemize}
+\itemsep2pt
+\item \textbf{arm S}: the smallest training size in the grid, undegraded.
+\item \textbf{arm L}: the largest training size that still leaves 20 points for
+      validation, with its training data degraded until its accuracy matches
+      arm S's.
+\end{itemize}
+
+Degradation is applied to the training split only. Test labels and test features
+are never touched. Two mechanisms are used, and this turns out to matter:
+
+\begin{itemize}
+\itemsep2pt
+\item \textbf{label flips}: a fraction $\rho$ of training labels is flipped
+      uniformly at random, $\rho \in \{0, 0.02, 0.05, 0.08, 0.12, 0.16, 0.20,
+      0.25, 0.30\}$.
+\item \textbf{feature noise}: Gaussian noise of standard deviation $\sigma$ is
+      added to each feature, in units of that feature's own training-split
+      standard deviation, so the scale means the same thing on every dataset.
+      $\sigma \in \{0, 0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.3\}$.
+\end{itemize}
+
+The feature-noise grid was not specified in the original design and was fixed,
+with its cardinality matched to the label grid, before the first run. Validation
+is held at 20 points in both arms, removing one difference between them. The
+sweep covers 19 configurations per test split, run at the same five splits and
+twenty draws as the panel, giving \textbf{243{,}140 rows} on the twelve-family
+pool and \textbf{243{,}164} on the single-family pool.
+
+\paragraph{Calibration, and an amendment to it.} For each dataset and mechanism
+we select the degradation amount whose mean \emph{validation} accuracy in arm L
+is closest to arm S's. A dataset whose best achievable gap exceeds 0.02 is
+declared uncalibratable for that mechanism, excluded from the primary test, and
+listed.
+
+The design originally matched on the validation accuracy of the \emph{best}
+model in the pool. That statistic is unusable here, and the reason is the
+winner's curse: it is the maximum of twelve noisy estimates, so it is inflated,
+and the inflation is larger when the estimates are noisier. Measured on this
+panel the inflation is 0.1396 at the smallest $n$ against 0.1044 at the largest,
+an asymmetry of \textbf{0.035} --- nearly twice the matching tolerance --- which
+falls with $n$ in 28 of 30 datasets ($p = 5.1\times10^{-6}$). It also points
+toward the hypothesis, which is the defect that disqualified the two earlier
+attempts.
+
+The pre-registration was therefore amended, before any arm-to-arm comparison at
+full resolution was computed, to match on the \textbf{mean validation accuracy
+over the selected set}. Three candidates were compared on how well each tracks
+true accuracy, measured on twelve datasets at reduced resolution: the pool
+maximum, the pool mean, and the selected-set mean. The selected-set mean was
+nearly unbiased against test accuracy ($+0.009$) and most accurate about the
+arm-to-arm gap (median error 0.012, inside the 0.02 tolerance); the pool maximum
+was biased $+0.031$, and the pool mean, despite tracking the accuracy curve
+best, missed the arm-to-arm gap by a median 0.041 because it averages in models
+the selection rule discards. The amendment and its evidence are recorded with
+the date in the repository, and \textbf{both rejected statistics are reported as
+sensitivity analyses} with every result.
+
+\paragraph{Guards and checks.} Cells in which the best validation balanced
+accuracy falls below 0.55, or in which any selected model predicts a single
+class, are dropped before analysis; the counts are reported. As a
+\textbf{manipulation check} we report the realised \emph{test}-accuracy gap
+between the matched arms. Test accuracy is never used to choose the degradation
+amount; the check exists so that a reader can see whether the intervention did
+what it claims, and in which direction any residual imbalance would bias the
+result.
+
+% ---------------------------------------------------------------------------
+\subsection{Statistics}
+% ---------------------------------------------------------------------------
+
+Across-dataset comparisons are Wilcoxon signed-rank tests on paired per-dataset
+means, with the dataset as the unit. Within-dataset trend is Spearman's $\rho$
+between $n$ and the measure. Tests are computed on unrounded cell means. All
+constants were fixed before any result was inspected, and the two seeds
+(\texttt{20261103} for the panel, \texttt{20261124} for the interventional
+sweep) are recorded in the repository.
+
+We report effect sizes and counts alongside every $p$-value, and we lead with
+the most conservative cell of the $2\times2$ rather than the most favourable.
+
+% ---------------------------------------------------------------------------
+\subsection{Reproducibility}
+\label{sec:repro}
+% ---------------------------------------------------------------------------
+
+An earlier version of this pipeline was not reproducible from its own
+repository, and we report that rather than quietly repairing it. Re-running the
+panel with the seed unchanged reproduced only part of it: of 74{,}384 cells
+matched on their coordinates, 43{,}680 differed in ambiguity, by up to 0.83.
+
+Two independent causes. First, the panel was defined as the first 32 datasets
+that downloaded and passed the checks, so a transient fetch failure silently
+substituted a different dataset; this happened, and one of the reported
+counter-examples left the panel. Second, every cell drew its seed from a single
+shared random stream in iteration order, so one substitution early in the list
+re-randomised everything after it.
+
+Both are fixed. The panel is pinned by the manifest described above, and a
+missing dataset is now an error rather than a substitution. Each cell's seed is
+derived from a BLAKE2b hash of its own coordinates --- dataset name, test split,
+training size, draw index, and for the interventional sweep the mechanism and
+amount --- so a cell's seed depends on nothing but its own identity. After the
+fix, two independent runs of the full panel were byte-identical, and all 32
+datasets loaded from the manifest with no checksum mismatch.
+
+Per-cell seeding has a second consequence we rely on: cells are independent of
+the order in which they are computed, so the interventional sweep can be split
+across processes. We verified this rather than assuming it, by running four
+datasets both as one process and as two shards and confirming the concatenated
+output was byte-identical with the same SHA-256.
+
+This is same-machine determinism. On different hardware a different BLAS library
+sums floating point in a different order, which can flip a near-tie for the last
+place in a top-$k$ set. The software environment is recorded with every run. The
+claim we make is that the \emph{conclusions} are stable across realisations ---
+demonstrated twice, once across the 43{,}680-cell perturbation described above
+and once across the pinned re-run --- not that every cell is identical
+everywhere.
 
 % ===========================================================================
 \section{The effect, with set size held fixed}
