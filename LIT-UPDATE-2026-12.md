@@ -163,3 +163,90 @@ Replaces §5 of SECOND_PAPER_CONTEXT.md.
 4. Verify the author list of arXiv:2609.32934 from the PDF front matter. **Not yet read.**
 5. E4 (within-class replication) and E5 (set composition) are now **more** important, because
    Neurocomputing 2026 shows composition drives ambiguity independently of size.
+
+---
+
+# Novelty check for the measurement framing — 8 December 2026
+
+Run after E3 returned, to decide the paper's framing on evidence rather than
+preference. Two targeted searches plus a verbatim read of one primary source.
+
+## N.1 The decisive find: the pathology is already being patched, unnamed
+
+**Ganesh, Hsu & Farnadi, "Data as a Lever: A Neighbouring Datasets Perspective on
+Predictive Multiplicity", arXiv:2510.21303v2.** Read verbatim from the PDF,
+Appendix C.1, page 15, paragraph "Choosing Rashomon parameter ε".
+
+They set ε to the smallest value giving **at least 50 models** in the Rashomon
+set, and choose it **separately for each random seed, initial dataset size, and
+number of steps**, shared across algorithms within a setting.
+
+Three things follow, and all three support the measurement framing:
+
+1. **Set collapse is a real operational problem.** A floor of 50 models is a
+   guard against it. Nobody writes that guard unless small sets bite.
+2. **It is framed as bookkeeping, not as a threat to validity.** The paragraph
+   presents it as making sure there are "enough models", with no statement that
+   a small or singleton set distorts the metric. The pathology is handled and
+   not named.
+3. **Their fix makes ε a function of dataset size.** ε is chosen per initial
+   dataset size. So their multiplicity values at different *n* are not measured
+   at a common tolerance. That is precisely the confound this paper identifies:
+   **when the selection rule is retuned per condition, measured multiplicity is
+   no longer comparable across conditions.** They avoided degeneracy by
+   introducing a size-dependent ε. We avoid it by using top-*k*.
+
+This is primary-source evidence that the problem is live in current work. It is
+a related-work citation, not a scoop: they are not claiming to study it.
+
+## N.2 What the ε-sensitivity literature already establishes
+
+Searched and found; these must be cited and distinguished, not ignored:
+
+- **Fairness, Size, and Multiplicity in the Rashomon Set** (arXiv:2501.15634):
+  set size grows with ε and with dataset size. Overlaps our *n*-direction.
+- **The Impact of Stochasticity on the Rashomon Effect** (arXiv:2609.32934): on
+  easy datasets the set fills the whole pool even at small ε; on hard ones it
+  grows gradually. So ε-sensitivity is known to be dataset-dependent, and it
+  reports downstream conclusions that were robust to ε.
+- **Consensus on Feature Attributions in the Rashomon Set** (JMLR 24): argues
+  any experimental choice, ε included, needs a sensitivity analysis.
+- **Unique Rashomon Sets for Robust Active Learning** (arXiv:2503.06770): tunes
+  ε on test accuracy and concedes that as a limitation.
+
+**Conclusion: "ε matters" is known and is NOT our contribution.** Claiming it
+would be the kind of overstatement this project refuses.
+
+## N.3 What is left, stated narrowly enough to defend
+
+No source found documents any of the following:
+
+1. That the ε-set can collapse to a **single model**, forcing ambiguity to
+   **exactly zero** rather than to a small number, so the metric stops measuring
+   disagreement and starts measuring set occupancy.
+2. That the **degeneracy rate is itself correlated with the variable under
+   study**, so the bias is not noise but a systematic, direction-carrying one.
+3. That this can make a hypothesis test **significant in the reversed
+   direction** on identical model fits — our cell B, ε=0.01: 8/30, p=0.0081,
+   against top-3's 29/30, p=2.1e-06, with a singleton set in 46.6% of cells.
+4. That **significance tracks the degeneracy rate rather than the effect size**
+   across conditions (ε=0.05 non-significant where singletons are 17–19%,
+   highly significant where they are 6–7%, on data where the effect is smaller).
+5. That **stratifying on set size recovers** the effect (p=7.23e-05 against
+   p=0.152 unadjusted), which separates "hidden" from "absent".
+
+**Search limits, stated plainly.** Two searches on 8 December plus the four
+papers reviewed in December, one primary source read verbatim. This is not an
+exhaustive review, and the ε-sensitivity cluster above shows the neighbourhood
+is active. Before submission this needs a systematic search, and claim 1 in
+particular should be checked against the Rashomon-capacity literature, where a
+degenerate set has an obvious capacity analogue.
+
+## N.4 Effect on the framing decision
+
+The headline cannot be "ε choice matters" (known, N.2). It can be: **measured
+multiplicity is contaminated by the selection rule and by the cause of
+inaccuracy, with a worked case where the contamination reverses a significant
+result.** N.1 shows the first contamination is being silently patched in current
+work; E3 establishes the second. Both are identified. The *n*-effect stays as
+the motivating observation with its causal status open.
