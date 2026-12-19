@@ -39,14 +39,16 @@
 \begin{document}
 \maketitle
 
+% TMLR requires the declaration of generative-AI use as a footnote on the
+% first page, so the anonymised submission carries a short one that points at
+% the full statement.  The preprint has no such requirement and carries the
+% section alone.
+\ifnamedbuild\else
 \renewcommand{\thefootnote}{}
-\footnotetext{The author used a large language model (Claude) to assist with
-software development, with checking reported figures against the raw results,
-and with drafting and editing prose. The research questions, experimental
-design, pre-registration, analysis decisions, interpretation and conclusions
-are the author's own, and the author takes full responsibility for the
-content.}
+\footnotetext{A large language model was used in preparing this work; see
+\emph{Use of AI assistance}, before the references, for what it was used for.}
 \renewcommand{\thefootnote}{\arabic{footnote}}
+\fi
 
 \begin{abstract}
 Two models that score the same can still disagree about which individuals they
@@ -886,6 +888,19 @@ not available from this design, and we would rather leave it open than support
 it by choosing the degradation mechanism that agrees with us.
 
 
+
+\section*{Use of AI assistance}
+A large language model (Claude) was used in preparing this work: to write and
+debug the analysis and plotting code, to re-derive the reported figures from
+the raw result files as a check on the numbers in the text, and to draft and
+edit prose. The research questions, the experimental design, the
+pre-registration and its amendments, the choice of statistical tests, the
+interpretation of the results and the conclusions are the author's own. Every
+number reported here was regenerated from the committed scripts and checked
+against the raw output; that check is what surfaced the reproducibility defect
+described in Section~\ref{sec:repro}. The author takes full
+responsibility for the content, including for any error the checking did not
+catch.
 
 \ifnamedbuild
 \section*{Data and code availability}
