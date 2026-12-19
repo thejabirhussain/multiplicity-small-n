@@ -7,4 +7,15 @@ results/multiplicity_smoke.csv
 results/meta_smoke.json
 logs/
 results/shards/
-main.pdf
+build/
+
+# LaTeX intermediates
+*.aux
+*.log
+*.out
+*.toc
+
+# The uncompressed raw E3 results are 37 MB each; the gzipped copies are
+# committed instead and src/datafiles.py resolves whichever form is present.
+results/e3_mixed.csv
+results/e3_single.csv

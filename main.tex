@@ -1,48 +1,54 @@
-\documentclass[11pt]{article}
+\documentclass[10pt]{article}
 
 % ---------------------------------------------------------------------------
-% Build switch.  \anonfalse = named preprint.
-%                \anontrue  = anonymised build for double-blind review.
+% Build switch, handled by the TMLR style file itself.
+%   \usepackage{tmlr}            anonymised, for the TMLR submission
+%   \usepackage[preprint]{tmlr}  de-anonymised, for the Zenodo preprint
+% build.sh produces both from this one source.  Do not hand-edit the line
+% below; the script rewrites it.
 % ---------------------------------------------------------------------------
-\newif\ifanon
-\anonfalse
+\usepackage{tmlr}
 
-\usepackage[a4paper,margin=2.5cm]{geometry}
-\usepackage{times}
-\usepackage[T1]{fontenc}
+% Expose the style file's internal preprint flag as \ifnamedbuild, so the
+% repository URL (which contains the author's username) and the author-
+% identifying declarations appear only in the named preprint build.
+\makeatletter
+\newif\ifnamedbuild
+\if@preprint\namedbuildtrue\else\namedbuildfalse\fi
+\makeatother
+
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{caption}
-\usepackage{authblk}
+\usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
-\usepackage[numbers,sort&compress,square]{natbib}
+\usepackage[htt]{hyphenat}   % let long \texttt dataset names break across lines
 
 \captionsetup{font=small,labelfont=bf}
-\setlength{\parskip}{0pt}
 \renewcommand{\arraystretch}{1.12}
 
-\title{\vspace{-1.5em}\bfseries Measured predictive multiplicity depends on\\
-how you select models and on why they are wrong}
+\title{Degenerate Rashomon sets can reverse\\a predictive multiplicity result}
 
-\ifanon
-  \author[ ]{}
-  \affil[ ]{\small Author details withheld for double-blind review}
-\else
-  \author[ ]{Mohammed Jabir Hussain Shaik}
-  \affil[ ]{\small School of Electronics, Electrical Engineering and Computer Science\\
-  Queen's University Belfast, United Kingdom\\
-  \texttt{mshaik01@qub.ac.uk}}
-\fi
-\date{}
+\author{\name Mohammed Jabir Hussain Shaik \email mshaik01@qub.ac.uk \\
+      \addr School of Electronics, Electrical Engineering and Computer Science\\
+      Queen's University Belfast, United Kingdom}
 
 \begin{document}
 \maketitle
 
+\renewcommand{\thefootnote}{}
+\footnotetext{The author used a large language model (Claude) to assist with
+software development, with checking reported figures against the raw results,
+and with drafting and editing prose. The research questions, experimental
+design, pre-registration, analysis decisions, interpretation and conclusions
+are the author's own, and the author takes full responsibility for the
+content.}
+\renewcommand{\thefootnote}{\arabic{footnote}}
+
 \begin{abstract}
-\noindent
 Two models that score the same can still disagree about which individuals they
 flag. That disagreement is predictive multiplicity, and it is measured by
 picking a set of near-optimal models and counting how often they conflict. We
@@ -50,15 +56,14 @@ show that two choices outside the data change what that measurement reports.
 
 First, the selection rule. On identical model fits across 30 public tabular
 datasets, a fixed-size top-$k$ rule finds ambiguity higher at the smallest
-training size than at the largest in 30 of 30 datasets
-($p = 1.9\times10^{-9}$), while the $\epsilon$-ball rule standard in this
-literature reports, at $\epsilon = 0.01$, a significant effect in the
-\emph{opposite} direction (22 of 30, $p = 0.0081$). The cause is degeneracy: the
-$\epsilon$-set collapses to a single model in 47\% of cells, where ambiguity is
-zero by arithmetic and not by agreement. Excluding those cells removes the
-reversal entirely ($p = 0.935$) and turns two non-significant results into
-$p < 10^{-4}$. Across conditions, significance tracks the collapse rate and not
-the size of the effect.
+training size than at the largest in 29 of 30 ($p = 2.1\times10^{-6}$), while
+the $\epsilon$-ball rule standard in this literature reports, at
+$\epsilon = 0.01$, a significant effect in the \emph{opposite} direction
+(22 of 30, $p = 0.0081$). The cause is degeneracy: the $\epsilon$-set collapses to a single
+model in 47\% of cells, where ambiguity is zero by arithmetic and not by
+agreement. Excluding those cells removes the reversal ($p = 0.935$) and turns
+two non-significant results into $p < 10^{-4}$; across conditions, significance
+tracks the collapse rate and not the size of the effect.
 
 Second, the cause of the error. We degrade large training sets until their
 accuracy matches small ones, by flipping labels or by adding feature noise. At
@@ -69,14 +74,26 @@ is therefore not a function of accuracy, and the common objection that
 small-sample multiplicity is ``just'' low accuracy does not hold.
 
 The motivating observation --- that ambiguity declines as training sets grow ---
-is reported in full and survives both a fixed validation split and restriction
-to one model family (27 of 30, $p = 8.0\times10^{-8}$). We do not claim it
-causally: the interventional design cannot separate sample size from the
-degradation used to match accuracy, and we say so. We also report, and explain,
-a reproducibility defect found in our own pipeline.
+holds in all 30 datasets under top-3 ($p = 1.9\times10^{-9}$) and survives both
+a fixed validation split and restriction to one model family (27 of 30,
+$p = 8.0\times10^{-8}$), but we do not claim it causally: the
+interventional design cannot separate sample size from the degradation used to
+match accuracy. We also report and diagnose a reproducibility defect in our own
+pipeline.
+
+Both findings have the same free remedy: report the size of the near-optimal
+set, and how often it held exactly one model, alongside any multiplicity
+figure. Without them a reader cannot tell disagreement from the absence of
+anything to disagree with, and figures from different studies are not
+comparable.
 
 \medskip
+\ifnamedbuild
 \noindent\textbf{Code and data:} \url{https://github.com/thejabirhussain/multiplicity-small-n}
+\else
+\noindent\textbf{Code and data:} available to reviewers as supplementary
+material; the public repository is withheld during double-blind review.
+\fi
 \end{abstract}
 
 % ===========================================================================
@@ -101,51 +118,44 @@ it, the near-optimal set is defined by a tolerance: keep every model within
 $\epsilon$ of the best. The tolerance is acknowledged as a free parameter and is
 usually chosen by judgement or by sensitivity analysis.
 
-We started from a different question --- what multiplicity does as a function of
-sample size, which matters because clinical prediction models are routinely
-developed on a few hundred patients, and a systematic review of
-machine-learning prognostic models in oncology judged 123 of 152 developed
-models (81\%) at high risk of bias on the analysis domain, with insufficient
-sample size among the reasons \citep{dhiman2022}. Answering it required
-measuring multiplicity at several sample sizes in the same study, which turns
-out to be the condition under which the usual measurement stops behaving.
+We started from a different question: what multiplicity does as a function of
+sample size. It matters because clinical prediction models are routinely
+developed on a few hundred patients. A systematic review of machine-learning
+prognostic models in oncology judged 123 of 152 developed models (81\%) at high
+risk of bias on the analysis domain, with insufficient sample size among the
+reasons \citep{dhiman2022}. Answering the question means measuring multiplicity
+at several sample sizes within one study, and that turns out to be the condition
+under which the usual measurement stops behaving.
 
 \paragraph{What we found.} Two quantities outside the data change what a
 multiplicity measurement reports, and both are large enough to decide the answer
-to an empirical question.
-
-The first is the selection rule. Run on identical model fits, a fixed-size
-top-$k$ rule and an $\epsilon$-ball rule disagree about the direction of an
-effect, and both disagreements are statistically significant. The reason is that
-an $\epsilon$-set can collapse to one model, at which point ambiguity is zero
-because there is nothing to disagree with, and the rate of that collapse depends
-on the variable being studied. The quantity reported is then partly set
-occupancy and not disagreement.
-
-The second is the cause of the error. Matching two training conditions on
-accuracy does not match them on multiplicity. Degrade a large training set by
-flipping labels and it becomes more ambiguous than a small clean set of the same
-accuracy; degrade it by adding feature noise and it becomes less. The gap is
-larger than the sample-size effect we set out to measure.
+to an empirical question. The first is the rule used to pick the near-optimal
+set. The second is the mechanism that made the models inaccurate in the first
+place. Neither is a property of the dataset or the model class, and neither is
+normally reported alongside the figure it moves.
 
 \paragraph{Contributions.}
 \begin{enumerate}
 \itemsep2pt
-\item \textbf{A selection rule can invert a result.} On identical fits, an
-      $\epsilon$-ball at $\epsilon = 0.01$ reports a significant effect opposite
-      in sign to the one top-3 reports at $p = 2.1\times10^{-6}$
+\item \textbf{A selection rule can invert a result.} On identical fits, top-3
+      finds ambiguity higher at the smallest training size in 29 of 30 datasets
+      ($p = 2.1\times10^{-6}$) while an $\epsilon$-ball at $\epsilon = 0.01$
+      finds it higher at the \emph{largest}, also significantly (22 of 30,
+      $p = 0.0081$). Two rules, one set of fits, opposite answers
       (Section~\ref{sec:rule}).
 \item \textbf{Degeneracy is the mechanism, and we test it rather than assert
       it.} The $\epsilon$-set holds one model in up to 51\% of cells. Excluding
       those cells removes the reversal ($p=0.0081 \rightarrow p=0.935$) and
       recovers two non-significant results at $p < 10^{-4}$. Across conditions,
-      significance tracks the collapse rate and not the effect size
+      significance tracks the collapse rate and not the effect size. What the
+      figure reports is then partly set occupancy and not disagreement
       (Section~\ref{sec:why}).
 \item \textbf{Multiplicity is not a function of accuracy.} In an interventional
       experiment, two degradation mechanisms matched to the same accuracy at the
       same sample size differ in ambiguity by $0.055$ (28 of 29 datasets,
       $p = 1.1\times10^{-8}$), which refutes the standard objection that
-      small-sample multiplicity reduces to low accuracy (Section~\ref{sec:e3}).
+      small-sample multiplicity reduces to low accuracy. That gap is larger than
+      the sample-size effect we set out to measure (Section~\ref{sec:e3}).
 \item \textbf{The sample-size effect, reported without a causal claim.}
       Ambiguity declines with $n$ in 30 of 30 datasets under top-3, and in 27 of
       30 with the validation split fixed and the pool restricted to one model
@@ -163,6 +173,70 @@ and the share of cases in which it held one model, alongside any multiplicity
 figure. Neither costs anything to compute. Without them a reader cannot tell
 whether a reported ambiguity measures disagreement or the absence of anything to
 disagree with, and figures from different studies are not comparable.
+
+% ===========================================================================
+\section{Related work}
+\label{sec:related}
+% ===========================================================================
+
+\paragraph{That the tolerance matters is known, and is not what we claim.} The
+$\epsilon$-ball is standard and its arbitrariness is openly discussed. Dai et
+al.\ \citep{dai2025} give a closed-form size for the Rashomon set and show it
+growing with both $\epsilon$ and the number of records. Apicella et al.\
+\citep{apicella2026} report that $\epsilon$-sensitivity is itself
+dataset-dependent: on easy problems the set fills the whole pool even at small
+$\epsilon$, on hard ones it fills gradually. Sensitivity analysis over
+$\epsilon$ is routinely recommended. We take all of this as established and do
+not restate it as a finding. Our claim is narrower and is about a specific
+failure mode: that the set can collapse to \emph{one} model, which sends
+ambiguity to exactly zero rather than to a small number, and that the rate of
+that collapse can be correlated with the variable under study, which turns a
+free parameter into a direction-carrying bias.
+
+\paragraph{Ambiguity is monotone under set inclusion, which we rely on rather
+than discover.} Frohnapfel et al.\ \citep{frohnapfel2026} state it plainly: add
+models to a Rashomon set and its ambiguity can only increase. That is
+monotonicity under inclusion, $R \subseteq R' \Rightarrow A(R) \le A(R')$, and
+it says nothing directly about two sets of similar size and different
+composition, which is what our sets at different $n$ are --- they are refitted
+on different data and are not nested. What the result does supply is the reason
+a collapsed set reads zero, and it is why we treat set size as something to
+control rather than to let float. The same paper reports that standard and
+$\delta$-ambiguity converge early in set size, which is weak support for small
+fixed-size sets, though their smallest is far above our $k=3$.
+
+\paragraph{Set size and multiplicity are already known to come apart.} Apicella
+et al.\ \citep{apicella2026} vary the source of training stochasticity at fixed
+$\epsilon$ and find larger Rashomon sets going with \emph{lower} multiplicity,
+because a wider pool accuracy spread admits fewer models while leaving the
+survivors more different from each other. They isolate composition; we move
+size. The two results are compatible, and together they say that a multiplicity
+figure cannot be read without knowing how many models produced it.
+
+\paragraph{The closest prior work, and what it shows about the problem.}
+Ganesh et al.\ \citep{ganesh2025} study multiplicity as a function of the data
+rather than the model, through neighbouring datasets that differ by a single
+record, and are the only recent work we found that varies dataset size at all
+--- as a moderator of an overlap effect, at $n \ge 500$, where we vary size
+itself at $n = 20$ to $131$. Their Appendix C.1 is the more interesting point
+of contact. They set $\epsilon$ to the smallest value admitting at least fifty
+models, chosen separately for each random seed, each initial dataset size and
+each step count. That floor is a guard against exactly the collapse we
+describe, which is evidence that the problem is live in current practice. Two
+things follow. It is presented as bookkeeping --- making sure there are enough
+models --- and not as a threat to validity, so the pathology is handled without
+being named. And the guard makes $\epsilon$ a function of dataset size, so
+multiplicity values at different sizes are no longer measured at a common
+tolerance. That is the same comparability failure we document, reached from the
+other direction: they avoid degeneracy by letting $\epsilon$ vary with the
+condition, we avoid it by fixing the set size.
+
+\paragraph{What is left.} We found no source that documents the singleton case
+as a measurement failure, that reports the degeneracy rate as correlated with
+the variable under study, or that exhibits a hypothesis test reversed by it on
+identical fits. None of the work above uses a fixed-size selection rule, and
+none measures multiplicity against sample size as the quantity of interest. The
+limits of this search are stated in Section~\ref{sec:limitations}.
 
 % ===========================================================================
 \section{Method}
@@ -247,7 +321,7 @@ so that any difference between them is attributable to the rule alone:
 selected set does not agree. \emph{Discrepancy} is the largest share of test
 predictions that flip against the model that scored best on validation. To these
 two standard quantities we add a third, which the analysis in
-Section~\ref{sec:confound} requires:
+Section~\ref{sec:why} requires:
 
 \begin{itemize}
 \itemsep2pt
@@ -341,27 +415,34 @@ declared uncalibratable for that mechanism, excluded from the primary test, and
 listed.
 
 The design originally matched on the validation accuracy of the \emph{best}
-model in the pool. That statistic is unusable here, and the reason is the
-winner's curse: it is the maximum of twelve noisy estimates, so it is inflated,
-and the inflation is larger when the estimates are noisier. Measured on this
-panel the inflation is 0.1396 at the smallest $n$ against 0.1044 at the largest,
-an asymmetry of \textbf{0.035} --- nearly twice the matching tolerance --- which
-falls with $n$ in 28 of 30 datasets ($p = 5.1\times10^{-6}$). It also points
-toward the hypothesis, which is the defect that disqualified the two earlier
-attempts.
+model in the pool. That statistic is a poor stand-in for true accuracy, and the
+reason is the winner's curse: it is the maximum of twelve estimates made on
+twenty validation points, so it is biased upward, and the bias grows as the
+estimates become more scattered --- which is what degradation does.
 
 The pre-registration was therefore amended, before any arm-to-arm comparison at
 full resolution was computed, to match on the \textbf{mean validation accuracy
-over the selected set}. Three candidates were compared on how well each tracks
-true accuracy, measured on twelve datasets at reduced resolution: the pool
-maximum, the pool mean, and the selected-set mean. The selected-set mean was
-nearly unbiased against test accuracy ($+0.009$) and most accurate about the
-arm-to-arm gap (median error 0.012, inside the 0.02 tolerance); the pool maximum
-was biased $+0.031$, and the pool mean, despite tracking the accuracy curve
-best, missed the arm-to-arm gap by a median 0.041 because it averages in models
-the selection rule discards. The amendment and its evidence are recorded with
-the date in the repository, and \textbf{both rejected statistics are reported as
-sensitivity analyses} with every result.
+over the selected set}. Three candidates were compared on the only thing a
+calibration target must do, stand in for true accuracy, measured on a
+twelve-dataset run at reduced resolution (5{,}472 cells). Against test accuracy
+the pool maximum was biased $+0.031$ and the pool mean $-0.067$, while the
+selected-set mean was nearly unbiased at $+0.009$. The full sweep, computed
+afterwards and so not part of the decision, puts the same three biases at
+$+0.029$, $-0.089$ and $+0.002$ across all 30 datasets.
+
+Two things should be said plainly about this amendment. The first is that a
+constant bias would cancel in a matched comparison, so the case against the pool
+maximum rests on the bias differing between the arms rather than on its level.
+On the full sweep that asymmetry is small and not significant: the gap between
+the pool maximum and the test accuracy of the same model differs between arm S
+and arm L by $+0.0009$ ($p = 0.79$). The second is that it does not matter
+empirically. \textbf{Both rejected statistics are reported as sensitivity
+analyses with every result}, and all three targets give the same signs and the
+same significant comparisons (Table~\ref{tab:e3}, and the full output in the
+repository). The amendment is therefore a defensible choice of estimator rather
+than a load-bearing one, and we prefer to say so than to present it as having
+rescued the experiment. Its date and its evidence are recorded in the
+repository.
 
 \paragraph{Guards and checks.} Cells in which the best validation balanced
 accuracy falls below 0.55, or in which any selected model predicts a single
@@ -431,8 +512,10 @@ everywhere.
 % ===========================================================================
 
 Every number in this section comes from the same model fits. Only the rule that
-picks the near-optimal set changes. Any difference between the rows below is
-therefore a property of the rule.
+picks the near-optimal set changes. Any difference between the rows of
+Table~\ref{tab:rule} is therefore a property of the rule, and
+Figure~\ref{fig:rule} shows the whole argument of this section and the next in
+three panels.
 
 \begin{table}[ht]
 \centering
@@ -467,6 +550,21 @@ D both        & top-3          & 27/30 & $+0.0184$ & $8.0\times10^{-8}$  & $-0.7
 \end{tabular}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_rule.pdf}
+\caption{Cell B, 30 datasets, dataset as the unit. Panels (a) and (c) divide
+each rule's ambiguity by its own value at the smallest $n$, because the rules
+sit at different absolute levels and on a shared raw axis the $\epsilon$ curves
+flatten against the bottom; the absolute starting value is printed with each
+label and the dashed line marks no change. (a) On identical fits, top-3 falls
+by 23\% across the size range while $\epsilon = 0.01$ \emph{rises} by 12\%.
+(b) The share of cells whose selected set held one model falls with $n$ under
+both $\epsilon$ rules and is zero under top-3 by construction. (c) Recomputing
+on cells that held at least two models removes the rise.}
+\label{fig:rule}
+\end{figure}
+
 \paragraph{Under a fixed-size rule the result is stable.} Ambiguity under top-3
 is higher at the smallest training size in every one of the 30 datasets in the
 base cell, and in 27 of 30 in the strictest cell, where the validation set is
@@ -487,7 +585,7 @@ a weaker one in the other.
 
 At $\epsilon=0.05$ the rule reports no effect at all in cells A and B
 ($p=0.070$ and $p=0.055$), on exactly the data where top-3 reaches
-$p=1.9\times10^{-9}$.
+$p=1.9\times10^{-9}$ and $p=2.1\times10^{-6}$ respectively.
 
 % ===========================================================================
 \section{Why: the near-optimal set collapses, and it collapses unevenly}
@@ -512,14 +610,17 @@ collapses least, irrespective of how large the underlying effect is.
 \paragraph{Removing the degenerate cells restores the result, and removes the
 reversal.} If collapse is the cause, excluding the cells where it happened
 should change the answer; if the $\epsilon$-ball were simply measuring something
-real that top-$k$ misses, it should not. We recompute the same test on the cells
-whose selected set held at least two models:
+real that top-$k$ misses, it should not. Table~\ref{tab:degen} recomputes the
+same test on the cells whose selected set held at least two models, and
+Figure~\ref{fig:rule}(b, c) shows the collapse and its removal directly.
 
 \begin{table}[ht]
 \centering
 \small
 \caption{The same test, before and after excluding cells whose selected set held
-one model. Dataset as the unit, 30 datasets.}
+one model. Dataset as the unit, 30 datasets. top-3 is the control: its set holds
+three models in every cell, so the exclusion removes nothing from it and its
+rows must be unchanged.}
 \label{tab:degen}
 \begin{tabular}{llrr}
 \toprule
@@ -527,8 +628,17 @@ Cell & Rule & All cells & Degenerate cells excluded \\
 \midrule
 A base       & $\epsilon=0.05$ & 20/30, $p=0.070$   & 26/30, $p=9.9\times10^{-5}$ \\
 A base       & $\epsilon=0.01$ & 19/30, $p=0.015$   & 23/30, $p=2.8\times10^{-3}$ \\
+A base       & top-3 \emph{(control)} & 30/30, $p=1.9\times10^{-9}$ & 30/30, $p=1.9\times10^{-9}$ \\
+\midrule
 B fixed val. & $\epsilon=0.05$ & 18/30, $p=0.055$   & 24/30, $p=3.1\times10^{-5}$ \\
 B fixed val. & $\epsilon=0.01$ & \textbf{8/30}, $p=0.0081$ & \textbf{16/30}, $p=0.935$ \\
+B fixed val. & top-3 \emph{(control)} & 29/30, $p=2.1\times10^{-6}$ & 29/30, $p=2.1\times10^{-6}$ \\
+\midrule
+C single fam.& $\epsilon=0.05$ & 27/30, $p=3.5\times10^{-5}$ & 28/30, $p=3.2\times10^{-7}$ \\
+C single fam.& $\epsilon=0.01$ & 26/30, $p=3.9\times10^{-7}$ & 26/30, $p=3.2\times10^{-6}$ \\
+\midrule
+D both       & $\epsilon=0.05$ & 26/30, $p=1.1\times10^{-5}$ & 27/30, $p=8.3\times10^{-7}$ \\
+D both       & $\epsilon=0.01$ & 19/30, $p=0.039$   & 27/30, $p=6.9\times10^{-6}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -538,6 +648,13 @@ $3.1\times10^{-5}$. The reversal in cell B does not survive at all: 8/30 and
 $p=0.0081$ become 16/30 and $p=0.935$, a mean difference of $-0.0007$. The
 reversed result was produced by the degenerate cells. It was not a competing
 finding about the data.
+
+The control rows say what the exclusion is not doing. Under top-3 the selected
+set holds three models in every cell, so there is nothing to exclude, and the
+rows are identical to four significant figures before and after. The exclusion
+is therefore not a general-purpose way of making results stronger: it changes
+the $\epsilon$-rows and leaves the top-$k$ rows exactly where they were. No
+dataset was lost to the exclusion in any cell.
 
 This is the paper's first claim. \textbf{An $\epsilon$-ball can report a
 significant effect in the wrong direction, and the reason is that the rate at
@@ -576,6 +693,18 @@ Pool & Degradation & S higher & Mean S$-$L & $p$ & Test gap \\
 \end{tabular}
 \end{table}
 
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_mechanism.pdf}
+\caption{The interventional experiment, twelve-family pool, top-3, the 29
+datasets that calibrated under both mechanisms. (a) The three conditions are
+matched on test accuracy to within 0.002 and differ in ambiguity by up to
+0.055. Each ring is one dataset; the bar is the mean. (b) The same comparison
+per dataset, with the two conditions joined. Both sit at the same sample size
+and the same accuracy and differ only in how the training data was degraded.}
+\label{fig:mech}
+\end{figure}
+
 \paragraph{The two mechanisms disagree, and both are significant.} Calibration
 worked: the median absolute gap in validation accuracy between the arms is
 0.0018 to 0.0042, and the realised test-accuracy gap never exceeds 0.008 in
@@ -585,21 +714,29 @@ feature noise leaves it with \emph{less}.
 
 \paragraph{The comparison that avoids arm S entirely.} The two arm-L conditions
 share a dataset, a training-set size, and an accuracy. They differ only in how
-the degradation was applied, so they can be compared directly:
+the degradation was applied, so they can be compared directly
+(Table~\ref{tab:mech}, and per dataset in Figure~\ref{fig:mech}):
 
-\begin{center}
+\begin{table}[ht]
+\centering
 \small
-\begin{tabular}{llrrrr}
+\caption{The two arm-L conditions against each other. Every column is
+label arm minus feature arm, so the signs are comparable across the row. A
+dataset enters only if it calibrated under both mechanisms. ``Test accuracy''
+is the realised difference in test accuracy between the two conditions and is
+never used for calibration.}
+\label{tab:mech}
+\begin{tabular}{llrrrrr}
 \toprule
-Pool & Rule & Label arm higher & Mean difference & $p$ & Accuracy difference \\
+Pool & Rule & Label higher & Mean diff & $p$ & Test accuracy & Families \\
 \midrule
-12 families & top-3 & \textbf{28/29} & $+0.0547$ & $1.1\times10^{-8}$ & $+0.0024$ \\
-12 families & top-5 & 27/28 & $+0.0946$ & $3.7\times10^{-8}$ & $-0.0021$ \\
-1 family    & top-3 & 22/27 & $+0.0238$ & $2.6\times10^{-5}$ & $+0.0041$ \\
-1 family    & top-5 & 23/27 & $+0.0361$ & $3.8\times10^{-6}$ & $-0.0010$ \\
+12 families & top-3 & \textbf{28/29} & $+0.0547$ & $1.1\times10^{-8}$ & $-0.0024$ & 2.33 vs 2.17 \\
+12 families & top-5 & 27/28 & $+0.0946$ & $3.7\times10^{-8}$ & $+0.0021$ & 3.65 vs 3.49 \\
+1 family    & top-3 & 22/27 & $+0.0238$ & $2.6\times10^{-5}$ & $-0.0041$ & 1.00 vs 1.00 \\
+1 family    & top-5 & 23/27 & $+0.0361$ & $3.8\times10^{-6}$ & $+0.0010$ & 1.00 vs 1.00 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 \textbf{At the same sample size and the same accuracy, ambiguity differs by
 0.055 according to what caused the inaccuracy}, in 28 of 29 datasets, and the
@@ -607,9 +744,15 @@ result holds inside a single model class. This is the paper's second claim, and
 it is established by intervention: the degradation was assigned by us, not
 observed.
 
-The selected sets are compositionally almost identical across the two arms
-(2.30 against 2.33 distinct model families), so the difference is not that a
-different kind of model was chosen.
+Two alternative readings are available in the table and neither survives. The
+label arm is not more accurate: on the headline row it is $0.0024$ \emph{less}
+accurate on test, so if residual accuracy were driving the gap it would push the
+other way, and in any case a difference of $0.0024$ is a twentieth of the
+$0.0547$ it would have to explain. Nor is a different kind of model being
+selected: the two conditions hold 2.33 against 2.17 distinct model families, and
+the result repeats at $p = 2.6\times10^{-5}$ in the single-family pool, where
+every selected model is a logistic regression and the family count is 1.00 in
+both arms by construction.
 
 \paragraph{What this settles, and what it does not.} It settles the objection.
 Three conditions matched on accuracy --- small and clean, large with flipped
@@ -658,6 +801,7 @@ reading the first number is not seeing the second.
 
 % ===========================================================================
 \section{Limitations}
+\label{sec:limitations}
 % ===========================================================================
 
 \begin{itemize}
@@ -696,15 +840,20 @@ reading the first number is not seeing the second.
 \item \textbf{Three datasets run counter} to the main comparison in the
       strictest cell: \texttt{KnuggetChase3}, \texttt{pwLinear} and
       \texttt{regime\_alimentaire}. All three differ by less than 0.007, and all
-      are reported in the per-dataset tables.
+      are reported in Table~\ref{tab:app-panel}.
 \item \textbf{Reproducibility is same-machine.} A different BLAS can flip a
       near-tie for the last place in a top-$k$ set. The claim is that
       conclusions are stable across realisations, demonstrated twice, and not
       that every cell is identical on every machine (Section~\ref{sec:repro}).
-\item \textbf{The literature search is not systematic.} We checked the specific
-      claims above against recent work and found no source documenting
-      $\epsilon$-set collapse as a threat to validity, but a systematic review
-      has not been carried out.
+\item \textbf{The literature search is not systematic.} Section~\ref{sec:related}
+      rests on four papers read in full from their PDFs and on two targeted
+      searches, not on a systematic review. We found no source documenting
+      $\epsilon$-set collapse as a threat to validity, and the guard in
+      \citet{ganesh2025} suggests the problem is encountered in practice without
+      being named, but absence of evidence from a search this size is weak
+      evidence of absence. The neighbourhood is active. The singleton claim in
+      particular should be checked against the Rashomon-capacity literature,
+      where a degenerate set has an obvious analogue.
 \end{itemize}
 
 % ===========================================================================
@@ -738,8 +887,7 @@ it by choosing the degradation mechanism that agrees with us.
 
 
 
-\ifanon
-\else
+\ifnamedbuild
 \section*{Data and code availability}
 All code, the dataset selection rules, the raw per-cell output and the derived tables are at
 \url{https://github.com/thejabirhussain/multiplicity-small-n}. Datasets are fetched from OpenML by
@@ -753,6 +901,11 @@ participants or identifiable data were involved; all datasets are public.
 % ===========================================================================
 \begin{thebibliography}{9}
 \small
+
+\bibitem[Apicella et al.(2026)]{apicella2026}
+A.~Apicella, F.~Isgr\`o, A.~Pollastro, and R.~Prevete.
+The impact of stochasticity on the Rashomon effect in machine learning.
+\emph{Neurocomputing}, 2026. arXiv:2609.32934.
 
 \bibitem[Black et al.(2022)]{black2022}
 E.~Black, M.~Raghavan, and S.~Barocas.
@@ -770,10 +923,27 @@ A.~D'Amour et al.
 Underspecification presents challenges for credibility in modern machine learning.
 \emph{Journal of Machine Learning Research}, 23(226):1--61, 2022.
 
+\bibitem[Dai et al.(2025)]{dai2025}
+G.~Dai, P.~Ravishankar, R.~Yuan, D.~B. Neill, and E.~Black.
+Be intentional about fairness!: Fairness, size, and multiplicity in the Rashomon set.
+\emph{ACM Conference on Equity and Access in Algorithms, Mechanisms, and Optimization (EAAMO)}, 2025.
+arXiv:2501.15634.
+
 \bibitem[Dhiman et al.(2022)]{dhiman2022}
 P.~Dhiman et al.
 Risk of bias of prognostic models developed using machine learning: a systematic review in oncology.
 \emph{Diagnostic and Prognostic Research}, 6:13, 2022. doi:10.1186/s41512-022-00126-w.
+
+\bibitem[Frohnapfel et al.(2026)]{frohnapfel2026}
+K.~Frohnapfel, M.~Seyfert, S.~Bordt, U.~von Luxburg, and K.~Meding.
+Using predictive multiplicity to measure individual performance within the AI Act.
+\emph{ACM Conference on Fairness, Accountability, and Transparency (FAccT)}, 2026.
+arXiv:2602.11944.
+
+\bibitem[Ganesh et al.(2025)]{ganesh2025}
+P.~Ganesh, H.~Hsu, and G.~Farnadi.
+Data as a lever: A neighbouring datasets perspective on predictive multiplicity.
+arXiv:2510.21303, 2025.
 
 \bibitem[Marx et al.(2020)]{marx2020}
 C.~Marx, F.~Calmon, and B.~Ustun.
@@ -803,5 +973,19 @@ Predictive multiplicity in probabilistic classification.
 doi:10.1609/aaai.v37i9.26227.
 
 \end{thebibliography}
+
+\clearpage
+% ===========================================================================
+\appendix
+\section{Per-dataset results}
+\label{sec:appendix}
+% ===========================================================================
+
+Every dataset behind the across-dataset tests, so the reader can see the
+counter-examples and the spread directly. Table~\ref{tab:app-panel} gives the
+observational panel and Table~\ref{tab:app-mech} the interventional comparison.
+\texttt{src/make\_appendix.py} generates both from the raw results.
+
+\input{tables/appendix.tex}
 
 \end{document}

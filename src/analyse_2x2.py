@@ -5,9 +5,12 @@ Unit            : the dataset
 Test            : Wilcoxon signed-rank, smallest n against largest n
 Also reported   : discrepancy, top-5, both epsilon rules, degeneracy rate
 
-The November panel is included as a fifth column. It differs from cell A only in
-its random realisation and in one dataset (see REPRODUCIBILITY-2026-12-05.md), so
-A against November is a robustness check, not a manipulation.
+All four cells read from `results/`, so the table reproduces from a clean clone
+of this repository. An earlier version pointed cells A and "Nov (orig)" at files
+in a scratch directory outside the repository; that directory is cleared between
+sessions, so the paper's headline cell silently stopped being reproducible. The
+November panel column is dropped with it: that run is the non-reproducible one
+described in REPRODUCIBILITY-DEFECT.md and is not a committed artefact.
 """
 import sys
 import pandas as pd, numpy as np
@@ -15,8 +18,7 @@ from scipy.stats import spearmanr, wilcoxon
 
 EXCLUDE = {"parkinsons", "sonar"}
 CELLS = {
-    "Nov (orig)":  "/private/tmp/claude-501/s/120927067302/scratchpad/panel_NOV_BACKUP.csv",
-    "A base":      "/private/tmp/claude-501/s/120927067302/scratchpad/pinned_A_run1.csv",
+    "A base":      "results/multiplicity_panel.csv",
     "B fixedval":  "results/multiplicity_panel_fixedval.csv",
     "C singlefam": "results/multiplicity_panel_singlefam.csv",
     "D both":      "results/multiplicity_panel_fixedval_singlefam.csv",

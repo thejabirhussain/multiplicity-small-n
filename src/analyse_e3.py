@@ -33,6 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.stats import wilcoxon
+from datafiles import e3
 
 ROOT = Path(__file__).resolve().parent.parent
 EXCLUDE = {"parkinsons", "sonar"}
@@ -76,6 +77,8 @@ def calibrate(df: pd.DataFrame, rule: str, mechanism: str,
         la = l[l.amount == amt]
         rows.append(dict(dataset=ds, amount=amt, acc_s=acc_s,
                          acc_l=float(prof.loc[amt]), gap=float(gaps.min()),
+                         test_s=float(s.best_test.mean()),
+                         test_l=float(la.best_test.mean()),
                          test_gap=float(s.best_test.mean() - la.best_test.mean()),
                          amb_s=s.ambiguity.mean(),
                          amb_l=l[l.amount == amt].ambiguity.mean(),
@@ -98,8 +101,8 @@ def test(cal: pd.DataFrame, col_s: str, col_l: str):
 
 
 def main() -> None:
-    files = {"mixed": ROOT / "results" / "e3_mixed.csv",
-             "single": ROOT / "results" / "e3_single.csv"}
+    files = {"mixed": e3("e3_mixed"),
+             "single": e3("e3_single")}
     any_found = False
     for pool, path in files.items():
         if not path.exists():

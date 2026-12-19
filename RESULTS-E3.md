@@ -1,7 +1,7 @@
 # E3 results — 6 December 2026
 
 Run sharded across 8 cores, 18:06–18:36. Both pools, 32 pinned datasets, full
-resolution (10 test splits x 20 draws x 19 configurations per dataset).
+resolution (5 test splits x 20 draws x 19 configurations x 4 rules per dataset).
 
 | file | rows | sha256 |
 |---|---|---|
