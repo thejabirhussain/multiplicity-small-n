@@ -1,130 +1,129 @@
-# Does predictive multiplicity grow as the training set shrinks?
+# Degenerate Rashomon sets can reverse a predictive multiplicity result
 
-Two models can score the same and still disagree about which patients they
-flag. That disagreement is **predictive multiplicity**, defined by Marx, Calmon
-and Ustun (ICML 2020). It is measured at a fixed sample size in every study I
-could find.
+**Mohammed Jabir Hussain Shaik** · School of Electronics, Electrical Engineering and Computer Science, Queen's University Belfast
 
-This repository asks what happens to it **as a function of n**, which matters
-because clinical prediction models are routinely built on a few hundred
-patients, and because a 2022 systematic review of machine-learning prognostic
-models in oncology found 81% at high risk of bias with insufficient sample size
-among the main drivers.
+**Preprint:** [10.5281/zenodo.25402701](https://doi.org/10.5281/zenodo.25402701) · Zenodo, CC BY 4.0, published 19 December 2026
 
-## Result
+---
 
-Across **30 public tabular datasets**, with the size of the near-optimal model
-set held fixed, ambiguity is higher at the smallest training size than at the
-largest in **28 of 30 datasets**.
+Two models that score the same can still disagree about which individuals they flag. That
+disagreement is **predictive multiplicity**, and it is measured by picking a set of
+near-optimal models and counting how often they conflict.
 
-| Selection rule | Direction | Mean difference | Wilcoxon signed-rank | Median rho vs n |
-|---|---|---|---|---|
-| top-3 | 28/30 | +0.037 | **p = 4.7e-07** | -0.935 |
-| top-5 | 28/30 | +0.060 | **p = 5.7e-07** | -0.943 |
+This paper shows that **two choices made outside the data change what that measurement
+reports** — by enough to flip the answer.
 
-Tests are computed on the unrounded cell means in `results/multiplicity_panel.csv`;
-an earlier version of this table reported p-values computed on rounded values
-(4.6e-06 and 1.2e-05), which were wrong in the conservative direction.
+## Finding 1 — the selection rule can invert the result
 
-Eleven datasets under top-5 have rho = -1.000: ambiguity falls at every step of
-the size grid without a single reversal.
+On identical model fits, across 30 public tabular datasets:
 
-Two datasets go the other way, and both are reported rather than dropped.
-`divorce_prediction` has ambiguity between 0.003 and 0.030, so the classes are
-nearly separable and there is no disagreement to measure at any size.
-`analcatdata_gsssexsurvey` is a genuine counter-example.
+| Selection rule | Direction | Result |
+|---|---|---|
+| **top-3** (fixed size) | ambiguity higher at the **smallest** training size | 29 of 30, **p = 2.1×10⁻⁶** |
+| **ε-ball, ε = 0.01** (the field standard) | ambiguity higher at the **largest** — the opposite | 22 of 30, **p = 0.0081** |
 
-## The methodological finding, which came first
+Same data. Same fits. Two defensible rules. Opposite published answers.
 
-The initial design used the epsilon-ball from the literature: keep every model
-within epsilon of the best validation score. That produced a weak and
-epsilon-dependent result rather than a clean one: across the same 30 datasets
-the effect is p = 0.021 at epsilon = 0.01 and p = 0.152 at epsilon = 0.05. An
-effect that appears or disappears depending on an arbitrary tolerance is not a
-finding.
+**The cause is degeneracy.** The ε-set collapses to a *single model* in **47% of cells**, where
+ambiguity is zero by arithmetic rather than by agreement. Three lines of evidence:
 
-The reason is a confound. The number of models admitted by an epsilon-ball
-**changes with n**. On Pima at epsilon = 0.05 the set grows from 3.06 models at
-n = 23 to 8.02 at n = 318, and within that dataset ambiguity tracks set size at
-Spearman rho = +0.74 (n = 600 cells); at epsilon = 0.01 the set grows from 1.69
-to 2.62 and rho = +0.90. A larger set disagrees more simply because it has more
-members, so ambiguity measured this way is not comparable across sample sizes.
+- Excluding degenerate cells **removes the reversal**: p = 0.0081 → **p = 0.935**
+- The same exclusion turns two non-significant results into **p < 10⁻⁴**
+- Across conditions, **significance tracks the collapse rate, not the size of the effect**
 
-Holding the set size fixed with a top-k rule removes the confound, and the
-effect appears.
+That the tolerance matters is well known, and is not claimed here as a finding. The narrower
+claim is that the set can collapse to *one* model, sending ambiguity to exactly zero.
 
-**This has a consequence beyond this study: published ambiguity figures are not
-comparable across papers unless the size of the Rashomon set is reported, and
-it usually is not.**
+## Finding 2 — multiplicity is not a function of accuracy
+
+The standard objection to any small-sample multiplicity result is that it is "just" low accuracy.
+This was tested by intervention rather than argued.
+
+Large training sets were degraded until their accuracy matched small ones, by **flipping labels**
+or by **adding feature noise**. Degradation touches the training split only; test labels and
+features are never altered.
+
+> At the same sample size and the same accuracy, ambiguity differs by **0.055** according only
+> to which degradation mechanism was used — **28 of 29 datasets, p = 1.1×10⁻⁸**, replicating
+> inside a single model class.
+
+That gap is larger than the sample-size effect the study set out to measure. The common
+objection does not hold.
+
+## What is deliberately not claimed
+
+The motivating observation — that ambiguity declines as training sets grow — holds in **all 30
+datasets** under top-3 (p = 1.9×10⁻⁹) and survives both a fixed validation split and restriction
+to a single model family (27 of 30, p = 8.0×10⁻⁸).
+
+**It is not claimed causally.** The interventional design cannot separate sample size from the
+degradation used to match accuracy. Reporting it as established would have been easy and would
+not have been right.
+
+## What the paper asks of practice
+
+> Report the size of the near-optimal set, and how often it held exactly one model, alongside
+> any multiplicity figure.
+
+Neither costs anything to compute. Without them a reader cannot distinguish disagreement from
+the absence of anything to disagree with, and figures from different studies are not comparable.
 
 ## Method
 
-- 12 classifiers spanning linear, kernel, instance-based, tree and
-  probabilistic families, each in a pipeline with standardisation
-- At each training size, fit the pool, select the near-optimal set on a
-  validation split, measure disagreement on a held-out test set whose size
-  never changes
-- **Ambiguity**: share of test points on which the selected set disagrees
-- **Discrepancy**: largest share of flips against the deployed model
-- 5 independent test splits, 20 training subsamples per cell, geometric size grid
-- Selection always on validation data, measurement always on test data
-- Draws within a cell share a test set, so they are averaged before any test is
-  applied. The unit of analysis is the dataset.
-- Every constant was fixed before results were inspected (`SEED = 20261103`)
+- **30 datasets** from OpenML, selected by numeric rules fixed before any model was fitted
+  (binary target, 150–1200 rows, 4–80 features, minority class ≥ 15%). Nine datasets used in
+  taught coursework were excluded by name. Two are held out of all tests because they appeared
+  in an earlier pilot.
+- Every dataset pinned in a committed manifest with OpenML `data_id`, row and feature counts,
+  minority count, and a **SHA-256 checksum** over the cleaned design matrix and labels. A failed
+  fetch raises an error; the loader never silently substitutes.
+- **Two model pools**, each result reported for both: twelve classifiers across linear, kernel,
+  instance-based, tree and probabilistic families; and twelve ℓ2-regularised logistic regressions
+  on a log-spaced C grid, as the stricter single-family test.
+- **Two selection rules run side by side on identical fits**: ε-ball (ε ∈ {0.01, 0.05}) and
+  top-k (k ∈ {3, 5}).
+- **Degeneracy rate** recorded as a first-class measure: the share of cells where the selected
+  set contains exactly one model.
+- Degradation sweep: two mechanisms × nine levels × 19 configurations × five test splits ×
+  twenty draws — **243,140 rows** on the twelve-family pool, 243,164 on the single-family pool.
+- Pre-registration with logged amendments; manipulation checks; sensitivity analyses; a 2×2
+  control design for two identified confounds; per-cell seeding via BLAKE2b; Wilcoxon
+  signed-rank on paired per-dataset means; Spearman ρ for within-dataset trend.
 
-## Datasets
+## Reproducibility defect, reported
 
-Selected from OpenML by numeric rules applied before anything was fitted: binary
-target, 150 to 1200 rows, 4 to 80 features, minority class at least 15%, and no
-overlap with the datasets used in my taught coursework. 227 candidates matched;
-the panel takes the first 32 in a deterministic order.
+An earlier version of this pipeline did not reproduce from its own repository. The numbers, both
+causes and the fix are given in the paper. One cause was a loader that silently substituted the
+next candidate dataset when a fetch failed — which is why it now raises instead. One dataset
+(`divorce_prediction`) has since been withdrawn from OpenML and returns 404; it was in the
+earlier run and was one of two near-separable counter-examples that run reported, so the panel's
+composition changed. This is stated in the paper.
 
-Loading proceeds down that order until 32 datasets have loaded. Two were
-skipped and both are recorded in `results/panel_log.csv`:
-`bone_marrow_transplant_children` failed to fetch, and `autoPrice` was rejected
-by the duplicate guard as the same OpenML data as `auto_price` under a second
-name. The slot it would have taken went to the next candidate in order,
-`algerian_forest_fires`, so the panel holds **32 distinct datasets**.
+## Repository
 
-`parkinsons` and `sonar` appear in the earlier seven-dataset study and are
-excluded from the across-dataset test, leaving **30**.
-
-## Running it
-
-```bash
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python src/find_datasets.py     # writes the candidate shortlist
-.venv/bin/python src/experiment.py --panel  # the 32-dataset run
-.venv/bin/python src/analyse_panel.py     # the across-dataset tests
 ```
-
-`--smoke` runs a fast reduced version. Data is fetched from OpenML by numeric
-`data_id` and cached under `data/`, which is not tracked.
-
-## Layout
-
-| Path | Contents |
-|---|---|
-| `src/data.py` | The original seven datasets, loading and cleaning |
-| `src/find_datasets.py` | OpenML query and the pre-specified selection rules |
-| `src/panel.py` | Loads the larger panel, logs what failed and why |
-| `src/experiment.py` | The experiment |
-| `src/analyse.py` | Analysis of the seven-dataset run |
-| `src/analyse_panel.py` | Across-dataset tests on the panel |
-| `results/` | Raw per-cell output and the derived tables |
+main.tex, main.pdf     manuscript (TMLR format)
+src/                   experiment, panel, analysis, dataset selection
+results/               raw result data, including the degradation sweep
+figures/, tables/      generated artefacts
+PREREG-V-E4.md         pre-registration with logged amendments
+REPRODUCIBILITY-DEFECT.md
+requirements.txt
+```
 
 ## Status
 
-The analysis is complete and a full draft of the manuscript is in `main.tex`
-(built to `main.pdf`). Findings here are reported as they stand, including the
-null result that came first and the two datasets that go against the effect.
+Preprint published with a permanent DOI. Submitted to **Transactions on Machine Learning
+Research** (ISSN 2835-8856) when it reopens to new submissions on 4 January 2027.
 
-## Reference
+## Related work by the same author
 
-Marx, C., Calmon, F. and Ustun, B. (2020). Predictive Multiplicity in
-Classification. *ICML*. [arXiv:1909.06677](https://arxiv.org/abs/1909.06677)
+**Character accuracy conceals numerical error: silent value corruption in a clinical document
+pipeline, and what actually prevents it.** Research Square,
+[10.21203/rs.3.rs-11720966/v1](https://doi.org/10.21203/rs.3.rs-11720966/v1). Presented at the
+2026 Bennett Oxford Symposium on Open Code in Science.
 
-## Author
-
-Mohammed Jabir Hussain Shaik, MSc Artificial Intelligence, Queen's University
-Belfast.
+Both papers share one theme: **a standard metric can be satisfied while the thing it stands for
+fails.** Character accuracy stays high while the numbers inside a clinical document go silently
+wrong. Ambiguity reads zero while nothing has actually been measured. Each ends with a cheap
+diagnostic that would have caught it.
