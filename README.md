@@ -24,7 +24,7 @@ On identical model fits, across 30 public tabular datasets:
 
 Same data. Same fits. Two defensible rules. Opposite published answers.
 
-**The cause is degeneracy.** The ε-set collapses to a *single model* in **47% of cells**, where
+**The cause is degeneracy.** The ε-set collapses to a *single model* in **46.6% of cells**, where
 ambiguity is zero by arithmetic rather than by agreement. Three lines of evidence:
 
 - Excluding degenerate cells **removes the reversal**: p = 0.0081 → **p = 0.935**
