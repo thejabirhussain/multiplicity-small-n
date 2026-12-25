@@ -205,6 +205,16 @@ normally reported alongside the figure it moves.
       exactly. A check nobody runs is not a check. It now runs in
       \texttt{build.sh} and the build fails if any number in the tables
       disagrees with the result files (Section~\ref{sec:repro}).
+\item \textbf{A search that could have refuted us, reported either way.} The
+      claim that the degeneracy rate goes unreported is a claim about a
+      literature, so we pre-specified what we were looking for, what each
+      possible finding would cost us, and then ran a scripted search: 1{,}381
+      records, 223 screened in, 160 full texts read for the strings that would
+      indicate it. No paper reports the rate. One paper did cost us a claim ---
+      \citet{horng2026} compare multiplicity at two training sizes and could not
+      complete the comparison, because the number of models their tolerance
+      admitted varied with the size (Sections~\ref{sec:related}
+      and~\ref{sec:search}).
 \item \textbf{Eight alternative rules, evaluated on identical fits.} A
       tolerance scaled to the standard error of the best validation score, the
       same at a 95\% interval (the prescription of \citet{hsu2022}), a floor
@@ -293,20 +303,108 @@ collapse. It does suggest a remedy worth testing, and we test it in
 Section~\ref{sec:rules}: a tolerance set from the standard error of the best
 validation score rather than fixed at a constant.
 
-\paragraph{What is left.} Four groups handle the degenerate set without naming
+\paragraph{The nearest miss, and what it shows.} \citet{horng2026} measure
+predictive multiplicity for network intrusion detectors, keep the models whose
+validation score falls within a margin of the best, and report ambiguity on held-out
+traffic. Three features of that paper bear directly on ours, and we found them by
+reading it rather than by anticipating them. They report which of their panels
+were singletons and mark the corresponding table entries as undefined, so they
+are the one group we found that says how often --- in their case, on which
+specific panels --- the set failed to hold two models. They control panel size
+when comparing ambiguity, computing an exact expected ambiguity over five-model
+subsets, and conclude from it that ``panel size alone does not account for'' the
+disagreement they see: the confound we describe was identified independently and
+tested for. And they compare multiplicity at two training sizes, doubling one
+draw from 119{,}990 records to 239{,}980.
+
+That last comparison did not complete, and the reason is the subject of this
+paper. In their words, ``the doubled-size panels contain 4, 6, and 3 models'',
+and ``no paired draw has at least five accepted models at both sizes''. The
+number of models their tolerance admitted varied with the training size, fell
+below their own reporting threshold, and left them without a comparison to make.
+Their $n$ is three orders of magnitude above ours and their domain is unrelated
+to it, which is what makes the coincidence worth reporting: an independent
+group, at a scale where small-sample effects should be absent, attempted the
+measurement this paper is about and was stopped by the same mechanism.
+
+\paragraph{What is left.} Five groups handle the degenerate set without naming
 it as a threat to validity. \citet{ganesh2025} impose a floor of fifty models.
 \citet{apicella2026} omit points ``when the corresponding empirical Rashomon
 set contains fewer than two models'', for attribution agreement. \citet{jain2025}
 define multiplicity to exist only when $|R_\epsilon| > 1$. \citet{hsu2022}
-exclude the empty set. All four encode the requirement that the set hold more
-than one model; none reports how often the requirement binds, none treats it as
-a source of bias, and we found no source that reports the degeneracy rate as
-correlated with the variable under study or exhibits a hypothesis test reversed
-by it on identical fits. That several independent groups guard against the case
-is better evidence that it occurs than a null search would be. None of the work
-above uses a fixed-size selection rule, and none measures multiplicity against
-sample size as the quantity of interest. The limits of this search are stated in
-Section~\ref{sec:limitations}.
+exclude the empty set. \citet{horng2026} give singleton panels ``no disagreement
+estimate''. All five encode the requirement that the set hold more than one
+model. None reports the rate at which the requirement binds across a study, none
+treats it as a source of bias in a comparison, and none exhibits a hypothesis
+test reversed by it on identical fits. That five independent groups guard
+against the case, and that one of them lost a comparison to it, is better
+evidence that it occurs than a null search would be. None of this work compares
+a tolerance rule against a fixed-size rule on identical fits, and none measures
+multiplicity as a function of training-set size in the small-sample regime: the
+one study that varies training size at all does so at two points, five orders of
+magnitude above the range we work in. Section~\ref{sec:search} describes how we
+looked and what we would have had to withdraw had we found otherwise.
+
+% ---------------------------------------------------------------------------
+\subsection{How we searched}
+\label{sec:search}
+% ---------------------------------------------------------------------------
+
+An earlier version of this paper said its literature search was not systematic,
+which was true and is not a defence: the claim that nobody reports the
+degeneracy rate is a claim about a literature, and it is only worth as much as
+the search behind it. We therefore wrote a protocol, ran it, and report what it
+found whichever way it fell. The protocol is \texttt{lit/PROTOCOL.md}, fixed
+before the searches were run; the queries are \texttt{src/lit\_search.py}; the
+raw hits, the screening decisions and the quotation that settled each one are in
+\texttt{lit/}.
+
+\paragraph{What we were looking for.} Four decisions, specified in advance.
+\textbf{D1}: does the work report how often its empirical Rashomon set holds one
+model or none? \textbf{D2}: does it describe a degenerate set as a source of
+bias, rather than as bookkeeping? \textbf{D3}: does it measure multiplicity as a
+function of training-set size? \textbf{D4}: does it compare a tolerance rule
+against a fixed-size rule on identical fits? We recorded in advance what each
+outcome would cost us: a paper coding D2 or D4 would make Section~\ref{sec:why}
+a replication rather than a finding, a paper coding D1 would force us to
+withdraw the sentence about the requirement never being counted, and a paper
+coding D3 below $n=500$ would narrow the gap claimed above.
+
+\paragraph{What we did.} Fourteen arXiv queries, the forward citations of
+\citet{marx2020}, \citet{hsu2022} and \citet{watsondaniels2025}, and an
+OpenReview search: 1{,}381 unique records after deduplication. Screening on
+title and abstract against the question ``does this construct an empirical set
+of near-optimal models and report a measure over it'' left 223. Because D1 and
+D2 live in a methods section or an appendix and never in an abstract, we then
+fetched the full text of all 191 of those with an arXiv identifier and searched
+it for the strings that would indicate any of D1--D4, reading each match in
+context: 160 full texts were retrieved and 31 had no HTML rendering, which we
+record as not read rather than as not matching.
+
+\paragraph{What it found.} Thirty-one papers matched a degeneracy string in full
+text. On reading, all thirty-one were other uses of the words --- the definition
+of ambiguity itself (``at least two models''), the empty set of an algorithm's
+initialisation, a singleton in the measure-theoretic sense, and in one case an
+author surname in a reference list. No paper in the 160 reports the rate at
+which its selected set collapses. The one paper that varies training size and
+measures multiplicity is \citet{horng2026}, discussed above; the one other paper
+to relate a Rashomon quantity to sample size, \citet{nauta2023}, finds
+explanation consistency unreliable below about one hundred samples, which
+concerns explanations rather than a multiplicity measure. Nothing coded D2 or
+D4.
+
+\paragraph{What this search cannot tell you.} arXiv's interface searches title,
+abstract and comments, not full text, so the 1{,}381 records are a
+metadata-level net and the full-text stage ran only over what survived it; a
+paper that discusses degeneracy in an appendix while using none of our terms in
+its abstract would be missed. Thirty-one full texts were unavailable, most of
+them pre-2023. We did not search Google Scholar, which indexes full text, because
+it has no interface that permits a reproducible automated query, and a count a
+reader cannot repeat is not evidence. We searched no subscription databases, so
+this is a search of the open machine-learning literature. The one paper that cost
+us a claim, \citet{horng2026}, is outside machine-learning venues altogether and
+was reached through a citation of \citet{marx2020} --- which is the best
+available evidence that the metadata net alone would not have been enough.
 
 % ===========================================================================
 \section{Method}
@@ -1272,13 +1370,14 @@ invariance and all that the evidence here supports.
       near-tie for the last place in a top-$k$ set. The claim is that
       conclusions are stable across realisations, demonstrated twice, and not
       that every cell is identical on every machine (Section~\ref{sec:repro}).
-\item \textbf{The literature search is not systematic.} Section~\ref{sec:related}
-      rests on papers read in full from their PDFs and on targeted searches, not
-      on a systematic review. We found no source documenting $\epsilon$-set
-      collapse as a threat to validity, and the four guards collected in
-      Section~\ref{sec:related} suggest the problem is encountered in practice
-      without being named, but absence of evidence from a search this size is
-      weak evidence of absence. The neighbourhood is active.
+\item \textbf{The literature search is reproducible but not exhaustive.}
+      Section~\ref{sec:search} gives the protocol, the counts and the code. Its
+      limits are structural rather than incidental: arXiv's interface searches
+      metadata and not full text, 31 of 191 full texts could not be retrieved,
+      and Google Scholar was excluded because its results cannot be reproduced
+      by a reader. The search found one paper that cost us a claim, which is
+      some evidence that it works, and that paper sits outside the venues we
+      searched, which is evidence that it is not complete.
 \item \textbf{The reversal is one configuration of eight, and one measure of
       two.} It appears at $\epsilon=0.01$ with the validation set fixed, is not
       significant on discrepancy, and is not significant when selection uses a
@@ -1397,6 +1496,12 @@ arXiv:2602.11944.
 P.~Ganesh, H.~Hsu, and G.~Farnadi.
 Data as a lever: A neighbouring datasets perspective on predictive multiplicity.
 arXiv:2510.21303, 2025.
+
+\bibitem[Horng and Lo(2026)]{horng2026}
+M.-F. Horng and C.-C. Lo.
+Beyond predictive utility: Predictive multiplicity across datasets and
+architectures in intrusion detection.
+\emph{Computers, Materials \& Continua}, 2026. doi:10.32604/cmc.2026.094436.
 
 \bibitem[Hsu and Calmon(2022)]{hsu2022}
 H.~Hsu and F.~P. Calmon.

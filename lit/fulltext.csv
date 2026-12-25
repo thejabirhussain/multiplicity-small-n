@@ -1,0 +1,196 @@
+id,title,year,url,status,code,match,context
+2612.22138,Enhancement of Physical Models with Rashomon-Set-Controlled Deep Learning for Robust Inference and Extrapolation,2026,https://arxiv.org/abs/2612.22138,fetched,none,,
+2612.04475,What the Geometry of Good Models Tells Us,2026,https://arxiv.org/abs/2612.04475,fetched,none,,
+2611.36758,Compressing Collections of Trees with Decision Equivalence,2026,https://arxiv.org/abs/2611.36758,fetched,none,,
+2611.33375,Evaluating Ensemble Methods for Algorithmic Stability Under Data Perturbations,2026,https://arxiv.org/abs/2611.33375,fetched,D1,singleton,"y softening the hard boundaries between classes. Instead of returning just the highest probability class as a singleton set, it returns the set of classes that could plausibly be the top class under some level of data perturbatio"
+2611.33375,Evaluating Ensemble Methods for Algorithmic Stability Under Data Perturbations,2026,https://arxiv.org/abs/2611.33375,fetched,D4,selection rule,"he desired level of data perturbation. The ensemble approach of subbagging, combined with the inflated argmax selection rule, has been shown to significantly reduce instability ( Soloff et al., 2024b ) . According to the interpretatio"
+2611.29189,"Model Selection and Averaging: Signal Strength, Ordering, and Oracle Risks",2026,https://arxiv.org/abs/2611.29189,fetched,D1,singleton,"( Miles, 1959 ; de Leeuw et al., 2009 ) . The general procedure is summarized as follows. 1. For , start with singleton blocks and let . 2. Whenever the fitted value of a block is smaller than that of the next block, merge them a"
+2610.13404,Why Linear Models Can Still Work in a Complex and Changing World,2026,https://arxiv.org/abs/2610.13404,fetched,none,,
+2610.11185,Predictive Multiplicity in Cell-Fate Assignment: Label-Free Rashomon Sets and the Limits of Per-Cell Certification,2026,https://arxiv.org/abs/2610.11185,fetched,none,,
+2610.04385,Largest Rashomon sets of decision trees for robust contextual optimization,2026,https://arxiv.org/abs/2610.04385,fetched,D1,empty set,"omes indexed by . Substituting the empirical conditional distribution in ( 8 ) into ( 3 ) gives (12) For a nonempty set , define the average residual of target incurred with decision on as (13) so that the local target constraint"
+2609.37064,A statistical framework for identifying subgroup vulnerability to predictive multiplicity in clinical AI,2026,https://arxiv.org/abs/2609.37064,fetched,none,,
+2609.36970,"Equally Good, Yet Different: Benchmarking Rashomon sets in AutoML packages",2026,https://arxiv.org/abs/2609.36970,fetched,none,,
+2609.32934,The Impact of Stochasticity on the Rashomon Effect in Machine Learning,2026,https://arxiv.org/abs/2609.32934,fetched,D1,at least two models," a proper ambiguity measure Marx et al. (2020) (see Section 3 ), defined as the fraction of samples for which at least two models in the empirical Rashomon set produce different predictions. iii) decision-basis multiplicity , describing th"
+2609.32934,The Impact of Stochasticity on the Rashomon Effect in Machine Learning,2026,https://arxiv.org/abs/2609.32934,fetched,D1,fewer than two,"ss model-pair–instance comparisons. Points are omitted when the corresponding empirical Rashomon set contains fewer than two models, since pairwise attribution agreement is then undefined. Small horizontal offsets are used only to mak"
+2609.23780,Falling Trees: A Model Class for Interpretable Risk Prioritization,2026,https://arxiv.org/abs/2609.23780,fetched,D1,empty set,feasible because being internal removes the adjacent-leaf constraint. Note that if does not exist (i.e. is an empty set) then case B will not be encountered. Case 2 (line 24): The best solution for child is a tree. We solve under
+2609.01397,Measuring consistency via ensemble margin and local prediction variability: Auditing decision systems in the presence of predictive multiplicity,2026,https://arxiv.org/abs/2609.01397,fetched,none,,
+2608.04310,"ArborEnum: Rashomon Sets for Decision Trees with Continuous Features via Exact, Approximate, and Anytime Algorithms",2026,https://arxiv.org/abs/2608.04310,fetched,none,,
+2606.15493,Model Stealing Through the Lens of Model Multiplicity,2026,https://arxiv.org/abs/2606.15493,fetched,none,,
+2606.06056,Metamorphic Testing with the Rashomon Set: Explanation Faithfulness in Machine Learning,2026,https://arxiv.org/abs/2606.06056,fetched,none,,
+2606.00202,From Rashomon Theory to PRAXIS: Efficient Decision Tree Rashomon Sets,2026,https://arxiv.org/abs/2606.00202,fetched,D4,selection rule,"nnot split without increasing the objective beyond a majority leaf). Let be the partition induced by . By the selection rule in ProxyWrapper , Moreover, ProxyWrapper takes the minimum of a majority leaf and a recursive completion. Thu"
+2605.22188,From Sequential Nodes to GPU Batches: Parallel Branch and Bound for Optimal $k$-Sparse GLMs,2026,https://arxiv.org/abs/2605.22188,fetched,D1,singleton,"city constraint at this boundary, expand the active pooled block only when it violates the next right or left singleton value, and stop once both neighboring inequalities are satisfied. This keeps the worst-case linear cost of PA"
+2606.02589,Rashomon-Seeded Annealing for Robust Bayesian Inference in Factorial Designs,2026,https://arxiv.org/abs/2606.02589,fetched,D1,singleton,"on the expected outcome, regardless of the second feature’s level. Figure 1(b) is non - permissible, with the singleton pool (red) and the two - cell pool (blue) violating the parallel - split rule. Figure 1(c) is the saturated p"
+2605.05218,Horizon-Constrained Rashomon Sets for Chaotic Forecasting,2026,https://arxiv.org/abs/2605.05218,fetched,none,,
+2604.09452,SafeAdapt: Provably Safe Policy Updates in Deep Reinforcement Learning,2026,https://arxiv.org/abs/2604.09452,fetched,none,,
+2604.00485,The Rashomon Effect for Visualizing High-Dimensional Data,2026,https://arxiv.org/abs/2604.00485,fetched,none,,
+2603.22750,REALITrees: Rashomon Ensemble Active Learning for Interpretable Trees,2026,https://arxiv.org/abs/2603.22750,fetched,none,,
+2603.15321,CASHomon Sets: Efficient Rashomon Sets Across Multiple Model Classes and their Hyperparameters,2026,https://arxiv.org/abs/2603.15321,fetched,D1,empty set," ] of Equation (22) in Bogunovic et al. [ 5 ] , which they show to be submodular, non-decreasing, and for the empty set. In Line 6 TruVaRImp chooses according to the greedy algorithm for the Problem in Equation ( 16 ), and, again"
+2603.15321,CASHomon Sets: Efficient Rashomon Sets Across Multiple Model Classes and their Hyperparameters,2026,https://arxiv.org/abs/2603.15321,fetched,D1,contain a single model,"nd affect the CASHomon set composition; for very small cutoff values, the CASHomon set is more likely to only contain a single model class, and there may be novel effects, e.g., higher RC, at larger cutoff values where many different model cl"
+2603.11750,Trustworthy Calibration or Vulnerability? Unveiling the Over-Calibration Paradox and Attack Surface in Rashomon Sets,2026,https://arxiv.org/abs/2603.11750,fetched,D1,at least two models," instance level. For a specific observation , ambiguity is a binary indicator defined as [ 2 ] : (2) where if at least two models in the set produce different classification labels, and otherwise [ 2 , 22 ] . Discrepancy While ambiguity fo"
+2602.09520,Rashomon Sets and Model Multiplicity in Federated Learning,2026,https://arxiv.org/abs/2602.09520,fetched,none,,
+2602.07674,ElliCE: Efficient and Provably Robust Algorithmic Recourse via the Rashomon Sets,2026,https://arxiv.org/abs/2602.07674,fetched,D3,training set size,"ting the Hessian matrix , requiring for computation and for inversion, performed once per model (where is the training set size and is the parameter dimension). Per-instance counterfactual generation then requires only operations. Table "
+2601.20627,DIVERSE: Disagreement-Inducing Vector Evolution for Rashomon Set Exploration,2026,https://arxiv.org/abs/2601.20627,fetched,none,,
+2601.20874,Analyzing the Temporal Factors for Anxiety and Depression Symptoms with the Rashomon Perspective,2026,https://arxiv.org/abs/2601.20874,fetched,none,,
+2601.09071,Resolving Predictive Multiplicity for the Rashomon Set,2026,https://arxiv.org/abs/2601.09071,fetched,none,,
+2601.08703,Evaluating the Ability of Explanations to Disambiguate Models in a Rashomon Set,2026,https://arxiv.org/abs/2601.08703,fetched,none,,
+2512.17470,Translating the Rashomon Effect to Sequential Decision-Making Tasks,2025,https://arxiv.org/abs/2512.17470,fetched,D1,empty set,"ction with . The set of all distributions on is . Definition 1 (MDP) . A MDP is a tuple where is a finite, nonempty set of states; is an initial state; is a finite set of actions; is a partial probability transition function and "
+2511.21799,The Double-Edged Nature of the Rashomon Set for Trustworthy Machine Learning,2025,https://arxiv.org/abs/2511.21799,fetched,D1,only one model is,"loyed model but by the structure of the Rashomon set as a whole, explored during model development. Even when only one model is ultimately selected, the existence of many near-optimal alternatives affects opportunities for reactive robus"
+2511.19636,Parameter-Efficient Construction of the Rashomon Slice for Concept Bottleneck Models,2025,https://arxiv.org/abs/2511.19636,fetched,D1,only one model is," That is, we wrap each model’s full forward (and backward) invocation inside a checkpoint boundary, such that only one model is active and holds its activations at any given time during the backward pass. It proves to be especially usefu"
+2511.03344,SORTeD Rashomon Sets of Sparse Decision Trees: Anytime Enumeration,2025,https://arxiv.org/abs/2511.03344,fetched,none,,
+2510.12734,Doctor Rashomon and the UNIVERSE of Madness: Variable Importance with Unobserved Confounding and the Rashomon Effect,2025,https://arxiv.org/abs/2510.12734,fetched,none,,
+2509.17774,Efficient & Correct Predictive Equivalence for Decision Trees,2025,https://arxiv.org/abs/2509.17774,fetched,none,,
+2509.03169,Rashomon in the Streets: Explanation Ambiguity in Scene Understanding,2025,https://arxiv.org/abs/2509.03169,fetched,none,,
+2507.22556,VAR: Visual Analysis for Rashomon Set of Machine Learning Models' Performance,2025,https://arxiv.org/abs/2507.22556,fetched,none,,
+2507.14744,Beyond the Single-Best Model: Rashomon Partial Dependence Profile for Trustworthy Explanations in AutoML,2025,https://arxiv.org/abs/2507.14744,fetched,none,,
+2506.03844,Beyond Diamond: Interpretable Machine Learning Reveals Design Principles for Quantum Defect Host Materials,2025,https://arxiv.org/abs/2506.03844,fetched,none,,
+2504.15211,Embracing Ambiguity: Bayesian Nonparametrics and Stakeholder Participation for Ambiguity-Aware Safety Evaluation,2025,https://arxiv.org/abs/2504.15211,fetched,none,,
+2503.16621,Allocation Multiplicity: Evaluating the Promises of the Rashomon Set,2025,https://arxiv.org/abs/2503.16621,fetched,none,,
+2503.06770,Unique Rashomon Sets for Robust Active Learning,2025,https://arxiv.org/abs/2503.06770,fetched,none,,
+2503.01087,Rashomon Sets for Prototypical-Part Networks: Editing Interpretable Models in Real-Time,2025,https://arxiv.org/abs/2503.01087,fetched,none,,
+2502.15988,Near Optimal Decision Trees in a SPLIT Second,2025,https://arxiv.org/abs/2502.15988,fetched,none,,
+2502.05286,Fairness and Sparsity within Rashomon sets: Enumeration-Free Exploration and Characterization,2025,https://arxiv.org/abs/2502.05286,fetched,none,,
+2501.15634,"Be Intentional About Fairness!: Fairness, Size, and Multiplicity in the Rashomon Set",2025,https://arxiv.org/abs/2501.15634,fetched,D1,minimum size,"omon set with error tolerance over the elements of excluding and . Next, we define , and note that, since has minimum size 1 (for ) and maximum size (for large ), for all . We can also write . Taking the logarithm of the expression "
+2412.12115,Rashomon effect in Educational Research: Why More is Better Than One for Measuring the Importance of the Variables?,2024,https://arxiv.org/abs/2412.12115,fetched,none,,
+2407.18482,Practical Attribution Guidance for Rashomon Sets,2024,https://arxiv.org/abs/2407.18482,fetched,none,,
+2406.03059,Efficient Exploration of the Rashomon Set of Rule Set Models,2024,https://arxiv.org/abs/2406.03059,fetched,D1,empty set,"is identical to BBenum , as described in Algorithm 1 , except that it starts by enqueueing set instead of the empty set , and the main loop only iterates from to , instead of from to . The process of drawing a uniform sample from"
+2402.00728,Dropout-Based Rashomon Set Exploration for Efficient Predictive Multiplicity Estimation,2024,https://arxiv.org/abs/2402.00728,fetched,D3,Training set size,ze the values of each pixel in each color channel. Table D.4: UCI dataset descriptions. Dataset # of features Training set size Test set size Label (# of classes) Adult Income 104 22621 7541 income 50K (2) Bank Marketing 63 30891 10297 h
+2401.14512,Who Are We Missing? A Principled Approach to Characterizing the Underrepresented Population,2024,https://arxiv.org/abs/2401.14512,fetched,none,,
+2401.08513,X Hacking: The Threat of Misguided AutoML,2024,https://arxiv.org/abs/2401.08513,fetched,none,,
+2310.19726,A Path to Simpler Models Starts With Noise,2023,https://arxiv.org/abs/2310.19726,fetched,none,,
+2308.11446,Exploration of the Rashomon Set Assists Trustworthy Explanations for Medical Data,2023,https://arxiv.org/abs/2308.11446,fetched,none,,
+2305.10181,Exploring the cloud of feature interaction scores in a Rashomon set,2023,https://arxiv.org/abs/2305.10181,fetched,none,,
+2303.16047,Exploring and Interacting with the Set of Good Sparse Generalized Additive Models,2023,https://arxiv.org/abs/2303.16047,fetched,none,,
+2209.13858,Variance Tolerance Factors For Interpreting ALL Neural Networks,2022,https://arxiv.org/abs/2209.13858,fetched,none,,
+2209.09227,TimberTrek: Exploring and Curating Sparse Decision Trees with Interactive Visualization,2022,https://arxiv.org/abs/2209.09227,fetched,none,,
+2209.08040,Exploring the Whole Rashomon Set of Sparse Decision Trees,2022,https://arxiv.org/abs/2209.08040,fetched,none,,
+2204.11285,Computing the Collection of Good Models for Rule Lists,2022,https://arxiv.org/abs/2204.11285,fetched,D1,empty set,"such that , with respect to a reference rule list . 1: Procedure : 2: A candidate prefix , its length , a non-empty set of terms , a label set , , , , and a dataset . 3: The subset of consisting of all rule lists with prefix . 4:"
+2204.01585,"Differentially Private Sampling from Rashomon Sets, and the Universality of Langevin Diffusion for Convex Optimization",2022,https://arxiv.org/abs/2204.01585,fetched,none,,
+2110.13369,Partial Order in Chaos: Consensus on Feature Attributions in the Rashomon Set,2021,https://arxiv.org/abs/2110.13369,fetched,none,,
+2103.11251,Interpretable Machine Learning: Fundamental Principles and 10 Grand Challenges,2021,https://arxiv.org/abs/2103.11251,fetched,none,,
+2012.09318,Applying Deutsch's concept of good explanations to artificial intelligence and neuroscience -- an initial exploration,2020,https://arxiv.org/abs/2012.09318,fetched,none,,
+1908.01755,On the Existence of Simpler Machine Learning Models,2019,https://arxiv.org/abs/1908.01755,fetched,none,,
+2611.15705,Characterizing Predictive Multiplicity in Ranking and Its Fairness Implications,2026,https://arxiv.org/abs/2611.15705,fetched,none,,
+2611.13325,"F3-AGI v4.0: Bioenergetically-Gated Active Inference, Metaplastic Preconditioning, and Residual Program Synthesis for Sample-Efficient Abstract Reasoning",2026,https://arxiv.org/abs/2611.13325,fetched,none,,
+2611.07378,Adversarial Multiplicity: Cherry-Picked Models and the Limits of Disclosure,2026,https://arxiv.org/abs/2611.07378,fetched,none,,
+2611.05774,Optimizing Recourse Under Predictive Multiplicity,2026,https://arxiv.org/abs/2611.05774,fetched,D1,singleton,"and competing model set, we compared ORPM’s joint success rate with three feasibility benchmarks: (1) average singleton , the fraction of models for which a budget-feasible successful action exists; (2) all separately , the fract"
+2610.09994,Temporal Predictive Multiplicity: Equally Accurate Time Series Models Yield Different Forecast Trajectories,2026,https://arxiv.org/abs/2610.09994,fetched,D4,Selection Rule,s. Randomness Control. Compute Budget. Checkpoints. Checkpoint Selection. Model Performance. A.3 Rashomon Set Selection Rule. A.4 Temporal Multiplicity Trajectory Scaling. Numerical Implementation: Shape Distance. Numerical Implementa
+2609.34506,Does Model Uncertainty Track Human Ambiguity? Evidence from Multi-Annotator Vision Benchmarks,2026,https://arxiv.org/abs/2609.34506,fetched,none,,
+2609.14438,A latent dimension of Condorcet's jury theorem for multiple AI advisers,2026,https://arxiv.org/abs/2609.14438,fetched,none,,
+2606.02198,Model Multiplicity and Predictive Arbitrariness in Recidivism Risk Assessment,2026,https://arxiv.org/abs/2606.02198,fetched,none,,
+2605.28626,When Interpretability Is Unequally Distributed: Fairness in Hybrid Interpretable Models,2026,https://arxiv.org/abs/2605.28626,fetched,none,,
+2605.16041,Explainable AI Isn't Enough! Rethinking Algorithmic Contestability,2026,https://arxiv.org/abs/2605.16041,fetched,none,,
+2605.08964,Trustworthy AI: Ensuring Reliability and Accountability from Models to Agents,2026,https://arxiv.org/abs/2605.08964,fetched,D1,singleton,"plex, which we recast as counting the optimally assigning elements of . The lower bound is achieved when is a singleton. Beyond characterizing the zero-distortion endpoints, we derive an upper bound on the detection probability t"
+2603.11701,Decomposing Observational Multiplicity in Decision Trees: Leaf and Structural Regret,2026,https://arxiv.org/abs/2603.11701,fetched,none,,
+2602.11944,Using predictive multiplicity to measure individual performance within the AI Act,2026,https://arxiv.org/abs/2602.11944,fetched,none,,
+2510.21303,Data as a Lever: A Neighbouring Datasets Perspective on Predictive Multiplicity,2025,https://arxiv.org/abs/2510.21303,fetched,none,,
+2507.19408,On Arbitrary Predictions from Equally Valid Models,2025,https://arxiv.org/abs/2507.19408,fetched,none,,
+2504.12156,Predictive Multiplicity in Survival Models: A Method for Quantifying Model Uncertainty in Predictive Maintenance Applications,2025,https://arxiv.org/abs/2504.12156,fetched,none,,
+2503.13506,The Role of Hyperparameters in Predictive Multiplicity,2025,https://arxiv.org/abs/2503.13506,fetched,none,,
+2501.16549,Reconciling Predictive Multiplicity in Practice,2025,https://arxiv.org/abs/2501.16549,fetched,none,,
+2412.09712,"Investigating the Impact of Balancing, Filtering, and Complexity on Predictive Multiplicity: A Data-Centric Perspective",2024,https://arxiv.org/abs/2412.09712,fetched,none,,
+2408.08226,Predictive Multiplicity of Knowledge Graph Embeddings in Link Prediction,2024,https://arxiv.org/abs/2408.08226,fetched,D1,empty set,"rs, etc.) of a pre-trained model with a specific random seed. Algorithm 1 Pseudocode for evaluation. 1: 2: An empty set. Initialize evaluation set 3: if not apply voting method then 4: 5: else 6: for each in do 7: An empty set. 8"
+2405.18549,Learning from Uncertain Data: From Possible Worlds to Possible Models,2024,https://arxiv.org/abs/2405.18549,fetched,none,,
+2405.01557,An Experimental Study on the Rashomon Effect of Balancing Methods in Imbalanced Classification,2024,https://arxiv.org/abs/2405.01557,fetched,none,,
+2402.16979,Algorithmic Arbitrariness in Content Moderation,2024,https://arxiv.org/abs/2402.16979,fetched,none,,
+2402.07745,Predictive Churn with the Set of Good Models,2024,https://arxiv.org/abs/2402.07745,fetched,D1,Singleton,"liam A. Parsonage, Christopher Frampton, Jaimi H. Greenslade, Joanne M. Deely, Erik Hess, Amr Bin Sadiq, Rose Singleton, Rosie Shopland, Laura Vercoe, Morgana Woolhouse-Williams, Michael Ardagh, Patrick Bossuyt, Laura Bannister, "
+2306.13738,Multi-Target Multiplicity: Flexibility and Fairness in Target Specification under Resource Constraints,2023,https://arxiv.org/abs/2306.13738,fetched,none,,
+2306.09425,Arbitrariness Lies Beyond the Fairness-Accuracy Frontier,2023,https://arxiv.org/abs/2306.09425,fetched,none,,
+2302.14517,Arbitrary Decisions are a Hidden Cost of Differentially Private Training,2023,https://arxiv.org/abs/2302.14517,fetched,none,,
+2206.08890,Disentangling Model Multiplicity in Deep Learning,2022,https://arxiv.org/abs/2206.08890,fetched,none,,
+2206.01295,Rashomon Capacity: A Metric for Predictive Multiplicity in Classification,2022,https://arxiv.org/abs/2206.01295,fetched,D1,singleton,"e properties of predictive multiplicity metrics in the following definition. Definition 1 . Let be the set of singleton sets in , and its corresponding -algebra 7 7 7 In measure-theoretic notation, this corresponds to the set of "
+2206.01295,Rashomon Capacity: A Metric for Predictive Multiplicity in Classification,2022,https://arxiv.org/abs/2206.01295,fetched,D1,only one model is,"tively, if assigns mass 1 to a single model and 0 to all other models in the Rashomon set, then the output of only one model is considered. Alternatively, if is the uniform distribution, then the outputs of every model in the set are equ"
+2206.01131,Predictive Multiplicity in Probabilistic Classification,2022,https://arxiv.org/abs/2206.01131,fetched,D1,Singleton,"ghton, R., Reid, C., Parsonage, W. A., Frampton, C., Greenslade, J. H., Deely, J. M., Hess, E., Sadiq, A. B., Singleton, R., Shopland, R., Vercoe, L., Woolhouse-Williams, M., Ardagh, M., Bossuyt, P., Bannister, L., and Cullen, L."
+2105.04249,Accounting for Model Uncertainty in Algorithmic Discrimination,2021,https://arxiv.org/abs/2105.04249,fetched,none,,
+2612.37433,This Decision Could Have Gone Either Way: Communicating Decision Stability in AI-Assisted Decision-Making,2026,https://arxiv.org/abs/2612.37433,fetched,none,,
+2612.15341,"Same accuracy, different physics? Model multiplicity in machine-learned structure-property relations",2026,https://arxiv.org/abs/2612.15341,fetched,none,,
+2611.32543,Beyond Robust Algorithmic Recourse: Sharing the Burden of Validity through Model Multiplicity,2026,https://arxiv.org/abs/2611.32543,fetched,none,,
+2607.29077,A Generalized-Bayes Perspective on Counterfactual Explanations: Posterior-Based Decision-Making and Evaluation,2026,https://arxiv.org/abs/2607.29077,fetched,none,,
+2606.07857,Model Multiplicity for Adversarial Detection in Small Language Model Training on Edge Devices,2026,https://arxiv.org/abs/2606.07857,fetched,D1,empty Set,Initialize: create models Server stores initial clean checkpoint Initialize client reputations / histories as empty Set round for to do // Per-model client sampling and local update for to in parallel do SampleClients( ) // indep
+2605.30901,Density-Guided Robust Counterfactual Explanations on Tabular Data under Model Multiplicity,2026,https://arxiv.org/abs/2605.30901,fetched,none,,
+2603.18247,AGRI-Fidelity: Evaluating the Reliability of Listenable Explanations for Poultry Disease Detection,2026,https://arxiv.org/abs/2603.18247,fetched,none,,
+2512.23943,Statistical Guarantees in the Search for Less Discriminatory Algorithms,2025,https://arxiv.org/abs/2512.23943,fetched,none,,
+2506.20260,Argumentative Ensembling for Robust Recourse under Model Multiplicity,2025,https://arxiv.org/abs/2506.20260,fetched,D1,empty set,"ng naive ensembling in terms of the properties. 4.1 Problem Statement and Desirable Properties Consider a non-empty set of models and, for an input , assume a set where each is a CE for , given . In the rest of the paper, whereve"
+2506.01594,Selecting for Less Discriminatory Algorithms: A Relational Search Framework for Navigating Fairness-Accuracy Trade-offs in Practice,2025,https://arxiv.org/abs/2506.01594,fetched,none,,
+2505.16638,Reconsidering Fairness Through Unawareness From the Perspective of Model Multiplicity,2025,https://arxiv.org/abs/2505.16638,fetched,none,,
+2502.15772,Rashomon perspective for measuring uncertainty in the survival predictive maintenance models,2025,https://arxiv.org/abs/2502.15772,fetched,none,,
+2501.05795,Robust Counterfactual Explanations under Model Multiplicity Using Multi-Objective Optimization,2025,https://arxiv.org/abs/2501.05795,fetched,none,,
+2411.10490,AI-Spectra: A Visual Dashboard for Model Multiplicity to Enhance Informed and Transparent Decision-Making,2024,https://arxiv.org/abs/2411.10490,fetched,none,,
+2406.06817,The Legal Duty to Search for Less Discriminatory Algorithms,2024,https://arxiv.org/abs/2406.06817,fetched,none,,
+2406.03575,Reconciling Heterogeneous Effects in Causal Inference,2024,https://arxiv.org/abs/2406.03575,no full text,,,
+2405.19667,Reconciling Model Multiplicity for Downstream Decision Making,2024,https://arxiv.org/abs/2405.19667,fetched,none,,
+2407.13070,The Cost of Arbitrariness for Individuals: Examining the Legal and Technical Challenges of Model Multiplicity,2024,https://arxiv.org/abs/2407.13070,fetched,none,,
+2312.15097,Recourse under Model Multiplicity via Argumentative Ensembling (Technical Report),2023,https://arxiv.org/abs/2312.15097,fetched,D1,empty set,"lyse them in terms of the properties we define. 4.1 Problem Statement and Desirable Properties Consider a non-empty set of models and, for an input , assume a set where each is a CE for , given . In the rest of the paper, whereve"
+2311.14859,An Empirical Investigation into Benchmarking Model Multiplicity for Trustworthy Machine Learning: A Case Study on Image Classification,2023,https://arxiv.org/abs/2311.14859,fetched,none,,
+2307.07636,Dissenting Explanations: Leveraging Disagreement to Reduce Model Overreliance,2023,https://arxiv.org/abs/2307.07636,fetched,none,,
+2305.11997,Robust Counterfactual Explanations for Neural Networks With Probabilistic Guarantees,2023,https://arxiv.org/abs/2305.11997,fetched,none,,
+2209.01687,Reconciling Individual Probability Forecasts,2022,https://arxiv.org/abs/2209.01687,fetched,D1,singleton,"are not unique 2 2 2 If a model is perfectly multicalibrated with respect to every reference class (including singletons that contain only single individuals), then it must encode the true individual probabilities, but this canno"
+2203.07139,Cross-model Fairness: Empirical Study of Fairness and Ethics Under Model Multiplicity,2022,https://arxiv.org/abs/2203.07139,fetched,D1,at least two models," fairness validation data set . Furthermore, we generalised the former into disputable spaces – regions where at least two models disagree on the prediction – which may not necessarily be identified even with a comprehensive fairness valid"
+2110.13995,Software Engineering Meets Systems Engineering: Conceptual Modeling Applied to Engineering Operations,2021,https://arxiv.org/abs/2110.13995,no full text,,,
+2107.00757,TMUML: A Singular TM Model with UML Use Cases and Classes,2021,https://arxiv.org/abs/2107.00757,no full text,,,
+2105.00616,Model Multiplicity (UML) Versus Model Singularity in System Requirements and Design,2021,https://arxiv.org/abs/2105.00616,no full text,,,
+2302.04525,An Epistemic and Aleatoric Decomposition of Arbitrariness to Constrain the Set of Good Models,2023,https://arxiv.org/abs/2302.04525,fetched,none,,
+2101.00352,Characterizing Fairness Over the Set of Good Models Under Selective Labels,2021,https://arxiv.org/abs/2101.00352,fetched,none,,
+1901.03209,Variable Importance Clouds: A Way to Explore Variable Importance for the Set of Good Models,2019,https://arxiv.org/abs/1901.03209,fetched,none,,
+2601.06730,Why are there many equally good models? An Anatomy of the Rashomon Effect,2026,https://arxiv.org/abs/2601.06730,fetched,D1,singleton,"identification region contains all parameter values consistent with the observed data distribution. When is a singleton, the parameter is point identified; otherwise, it is partially identified, and no amount of data can shrink t"
+2512.23325,The Quantum Rashomon Effect as a Failure of Gluing,2025,https://arxiv.org/abs/2512.23325,fetched,none,,
+2511.14317,Intervention Efficiency and Perturbation Validation Framework: Capacity-Aware and Robust Clinical Model Selection under the Rashomon Effect,2025,https://arxiv.org/abs/2511.14317,fetched,D3,vary the dataset size,"nal under IE, or PVF versus traditional under F1 Score/accuracy. Hyperparameters, settings and repetitions We vary the dataset size ( or ) and the separability parameter , which takes values uniformly spaced between 0.1 and 2.9 with a step s"
+2511.07055,Complete Evidence Extraction with Model Ensembles: A Case Study on Medical Coding,2025,https://arxiv.org/abs/2511.07055,fetched,none,,
+2509.09073,"""A 6 or a 9?"": Ensemble Learning Through the Multiplicity of Performant Models and Explanations",2025,https://arxiv.org/abs/2509.09073,fetched,D1,empty Rashomon Set,"lt using a random subset of features from . Choose a reference model (e.g., a baseline method). Initialize an empty Rashomon Set . [1mm] for each model do Evaluate on . if then Compute explanation vector (e.g., using SHAP). Add along with"
+2505.07100,Navigating the Rashomon Effect: How Personalization Can Help Adjust Interpretable Machine Learning Models to Individual Users,2025,https://arxiv.org/abs/2505.07100,no full text,,,
+2610.34514,Ambiguous Fits: The Rashomon Effect and Challenges in Scaling Law Estimation,2026,https://arxiv.org/abs/2610.34514,fetched,none,,
+2606.00414,Auditing Near-Optimal Policies Can Be Exponentially Hard: Conditional Query Lower Bounds via Occupancy Rashomon Capacity,2026,https://arxiv.org/abs/2606.00414,fetched,none,,
+2609.38752,Can LLMs help find Ambiguities in Protocol Specifications?,2026,https://arxiv.org/abs/2609.38752,fetched,none,,
+2609.04543,From Answers to Interpretations: Rethinking Ambiguity-Induced Aleatoric Uncertainty Estimation in LLMs,2026,https://arxiv.org/abs/2609.04543,fetched,none,,
+2608.18066,"On the Fragility of Self-Improving Agents: Variance, Task Order, and Underspecification",2026,https://arxiv.org/abs/2608.18066,fetched,none,,
+2608.14808,Do LLMs Know What to Ask and When? Evaluating Multi-Turn Information Seeking,2026,https://arxiv.org/abs/2608.14808,fetched,none,,
+2607.01953,Underspecification does not imply Incoherence: The Risks of Semantic Collapse in Coding Models,2026,https://arxiv.org/abs/2607.01953,fetched,none,,
+2607.00259,Multi-Hypothesis Test-Time Adaptation to Mitigate Underspecification,2026,https://arxiv.org/abs/2607.00259,fetched,none,,
+2605.24634,Resolving Ambiguity in Composed Image Retrieval via Calibrated Interaction,2026,https://arxiv.org/abs/2605.24634,fetched,none,,
+2605.10894,Counterfactual Stress Testing for Image Classification Models,2026,https://arxiv.org/abs/2605.10894,fetched,none,,
+2605.09698,Ambig-DS: A Benchmark for Task-Framing Ambiguity in Data-Science Agents,2026,https://arxiv.org/abs/2605.09698,fetched,none,,
+2506.12879,Exploring the Potential of Metacognitive Support Agents for Human-AI Co-Creation,2025,https://arxiv.org/abs/2506.12879,fetched,none,,
+2306.06193,Consistent Explanations in the Face of Model Indeterminacy via Ensembling,2023,https://arxiv.org/abs/2306.06193,fetched,none,,
+2207.02598,Predicting is not Understanding: Recognizing and Addressing Underspecification in Machine Learning,2022,https://arxiv.org/abs/2207.02598,fetched,none,,
+2202.03418,Diversify and Disambiguate: Learning From Underspecified Data,2022,https://arxiv.org/abs/2202.03418,fetched,none,,
+2111.09356,Charting and navigating the space of solutions for recurrent neural networks,2021,https://arxiv.org/abs/2111.09356,fetched,none,,
+1909.00522,All Roads Lead to UD: Converting Stanford and Penn Parses to English Universal Dependencies with Multilayer Annotations,2019,https://arxiv.org/abs/1909.00522,no full text,,,
+2612.03368,"Fewer Tokens Are Not Enough: A Devanagari Tokenizer with Protected Letter Units, Tested at the Model Level",2026,https://arxiv.org/abs/2612.03368,fetched,none,,
+2507.03884,"Leo Breiman, the Rashomon Effect, and the Occam Dilemma",2025,https://arxiv.org/abs/2507.03884,fetched,none,,
+2311.13015,Fast and Interpretable Mortality Risk Scores for Critical Care Patients,2023,https://arxiv.org/abs/2311.13015,fetched,none,,
+2607.25680,Rashomon Alignment,2026,https://arxiv.org/abs/2607.25680,fetched,none,,
+10.62411/jcta.18209,When Similar Models Disagree: Model Multiplicity and Geographic Robustness in School Meal Utilization Prediction,2026,,no full text,,,
+10.1109/CISP-BMEI72961.2026.11818450,Predictive Multiplicity in Sparse Decision Tree Rashomon Sets for Forecasting the Direction of Daily Atmospheric CO2 Change,2026,,no full text,,,
+10.3389/fdgth.2026.1935205,"Machine learning based multimodel prediction of poor wellbeing, generalized anxiety disorder, and insomnia among adults in Indian urban informal settlements: toward explainable digital mental health screening",2026,,no full text,,,
+10.1109/ASYU71790.2026.11772211,Towards Reliable Feature Explanations in Correlated Data: A Rashomon Accumulated Local Effects Framework,2026,,no full text,,,
+10.64898/2026.07.15.738681,Leveraging multiplicity in biologically informed neural networks to uncover disease heterogeneity,2026,,no full text,,,
+10.1109/AMLDS69611.2026.11723594,From Accuracy to Understanding: Rashomon Ensembles for Alzheimer’s Disease Classification,2026,,no full text,,,
+10.1093/jamia/ocag075,Loss function influence on hyperparameter optimization for observational healthcare prediction models,2026,,no full text,,,
+2603.02620,"Same Error, Different Function: The Optimizer as an Implicit Prior in Financial Time Series",2026,https://arxiv.org/abs/2603.02620,fetched,none,,
+10.1016/j.jfs.2026.101510,"Predictive Multiplicity, Procedural Multiplicity, and Heterogeneous Machine Learning Ensembles in Recovery Rate Forecasting",2026,,no full text,,,
+10.1002/cem.70067,Expanding Multivariate Analysis Principles in Conventional Chemometric Processes,2025,,no full text,,,
+2507.23136,Observational Multiplicity,2025,https://arxiv.org/abs/2507.23136,fetched,none,,
+2407.04846,Amazing Things Come From Having Many Good Models,2024,https://arxiv.org/abs/2407.04846,fetched,D1,only one model is,"wing about existence of the Rashomon Effect shows us that the standard machine learning paradigm that returns only one model is too narrow, and new methods and insights are needed. We define the Rashomon set as the set of models that per"
+2407.04173,Quantifying Prediction Consistency Under Fine-tuning Multiplicity in Tabular LLMs,2024,https://arxiv.org/abs/2407.04173,fetched,D3,number of training examples,"aims to adapt the pre-trained model to effectively predict new, unseen data points by learning from a limited number of training examples. Serialization of Tabular Data for LLMs: To effectively apply LLMs to tabular data, it is crucial to transfor"
+2309.13775,"The Rashomon Importance Distribution: Getting RID of Unstable, Single Model-based Variable Importance",2023,https://arxiv.org/abs/2309.13775,fetched,none,,
+10.24963/kr.2023/78,Counterfactual Explanations and Model Multiplicity: a Relational Verification View,2023,,no full text,,,
+2306.15786,An Empirical Evaluation of the Rashomon Effect in Explainable Machine Learning,2023,https://arxiv.org/abs/2306.15786,fetched,none,,
+10.1109/ISIT54713.2023.10206657,On the Inevitability of the Rashomon Effect,2023,,no full text,,,
+10.1145/3531146.3533149,"Model Multiplicity: Opportunities, Concerns, and Solutions",2022,,no full text,,,
+2104.02150,"Revisiting Rashomon: A Comment on ""The Two Cultures""",2021,https://arxiv.org/abs/2104.02150,fetched,none,,
+2011.03395,Underspecification Presents Challenges for Credibility in Modern Machine Learning,2020,https://arxiv.org/abs/2011.03395,fetched,none,,
+2008.10117,Collaborative Filtering under Model Uncertainty,2020,https://arxiv.org/abs/2008.10117,fetched,D1,empty set,"e diagonal entries with zero values since the set of conflicting elements between the same model is always an empty set. Note, [ 1 ] also compare their definitions of recourse and availability for the different models in our -lev"
+2006.13132,On Counterfactual Explanations under Predictive Multiplicity,2020,https://arxiv.org/abs/2006.13132,fetched,none,,
+10.32604/cmc.2026.094436,Beyond Predictive Utility: Predictive Multiplicity across Datasets and Architectures in Intrusion Detection,2026,,no full text,,,
+10.1016/j.procs.2026.08.413,Calibration Gaps in Rashomon Sets: Hypothesis Class Effects and High Correctability via Post-Hoc Methods,2026,,no full text,,,
+10.52202/085713-4596,The Rashomon Set Has It All: Analyzing Trustworthiness of Trees under Multiplicity,2025,,no full text,,,
+10.48550/arXiv.2407.04173,Quantifying Prediction Consistency Under Model Multiplicity in Tabular LLMs,2024,,no full text,,,
+10.52202/079017-3854,RashomonGB: Analyzing the Rashomon Effect and Mitigating Predictive Multiplicity in Gradient Boosting,2024,,no full text,,,
+10.52202/079017-4191,Using Noise to Infer Aspects of Simplicity Without Learning,2024,,no full text,,,
+10.52202/075280-3001,Individual Arbitrariness and Group Fairness,2023,,no full text,,,
+10.48550/arXiv.2203.07139,Ethical and Fairness Implications of Model Multiplicity,2022,,no full text,,,
+10.48550/arXiv.2206.01295,Rashomon Capacity: A Metric for Predictive Multiplicity in Probabilistic Classification,2022,,no full text,,,
+10.52202/068431-0567,Implications of Model Indeterminacy for Explanations of Automated Decisions,2022,,no full text,,,
+10.1007/978-3-030-89188-6_24,An Initial Study of Machine Learning Underspecification Using Feature Attribution Explainable AI Algorithms: A COVID-19 Virus Transmission Case Study,2021,,no full text,,,
+2612.03059,LLM-Assisted Exploration of Equally Good Concept Bottleneck Models,2026,https://arxiv.org/abs/2612.03059,fetched,D1,fewer than two,"s whose maximum similarity falls below the fifth-percentile threshold are removed, as are concepts containing fewer than two words. The retained concepts form the shared concept pool , and the per-class counts at each gate are in the "
+10.1109/JSAIT.2024.3401407,Robust Algorithmic Recourse Under Model Multiplicity With Probabilistic Guarantees,2024,,no full text,,,
+10.48550/arXiv.2308.11446,Exploration of Rashomon Set Assists Explanations for Medical Data,2023,,no full text,,,
