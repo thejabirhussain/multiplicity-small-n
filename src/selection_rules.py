@@ -18,7 +18,7 @@ Read-only with respect to the paper repository: writes only to this directory.
 """
 import sys, os, time
 import numpy as np, pandas as pd
-REPO = "/Users/shaikmohammedjabirhussain/Documents/JABIR_EDUCATION/papers/multiplicity-small-n"
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "src"))
 from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.metrics import roc_auc_score
