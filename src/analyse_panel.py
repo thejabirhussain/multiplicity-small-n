@@ -45,7 +45,7 @@ for rule in sorted(cells.rule.unique()):
     t = pd.DataFrame(rows)
     t.to_csv(RES / f"panel_{rule}.csv", index=False)
     d = t.amb_small - t.amb_large
-    stat, p = wilcoxon(t.amb_small, t.amb_large)
+    stat, p = wilcoxon(t.amb_small, t.amb_large, method="exact")
     print("=" * 70)
     print(f"{rule}  ({len(t)} datasets, set size held fixed)")
     print("=" * 70)

@@ -44,7 +44,7 @@ positive — and the ε-rule reversal is strong enough to carry a paper on its o
 > training set until the two arms match on held-out accuracy, and the gap in multiplicity
 > persists. Measurement is a separate hazard: an ε-ball rule on identical fits reports a
 > significant effect in the opposite direction, its near-optimal set collapsing to one model in
-> 47% of cells at a rate that itself depends on *n*.
+> 46.6% of cells at a rate that itself depends on *n*.
 
 **Claim:** sample size acts on multiplicity over and above accuracy, established by
 intervention rather than by conditioning.

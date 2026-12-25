@@ -96,7 +96,7 @@ def test(cal: pd.DataFrame, col_s: str, col_l: str):
     diff = ok[col_s] - ok[col_l]
     if diff.abs().sum() == 0:
         return None
-    stat, p = wilcoxon(ok[col_s], ok[col_l])
+    stat, p = wilcoxon(ok[col_s], ok[col_l], method="exact")
     return dict(n=len(ok), higher_S=int((diff > 0).sum()), mean=diff.mean(), p=p)
 
 

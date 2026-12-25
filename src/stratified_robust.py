@@ -60,7 +60,7 @@ for min_cells in [1, 5, 10]:
             if len(v) < 6:
                 print(f"{rule:<10}{lv:>13}{len(v):>10}{'--':>13}{'--':>9}{'too few datasets':>14}")
                 continue
-            p = wilcoxon(v).pvalue
+            p = wilcoxon(v, method="exact").pvalue
             print(f"{rule:<10}{lv:>13}{len(v):>10}{v.median():>13.4f}{int((v<0).sum()):>6}/{len(v):<3}{p:>14.3e}")
 
 print()

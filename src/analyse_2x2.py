@@ -44,7 +44,7 @@ def small_vs_large(df, rule, col):
         return None
     diff = r["small"] - r["large"]
     try:
-        stat, p = wilcoxon(r["small"], r["large"])
+        stat, p = wilcoxon(r["small"], r["large"], method="exact")
     except ValueError:
         return None
     rhos = []

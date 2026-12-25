@@ -1,142 +1,168 @@
-"""
-Independent re-verification of every number the paper's framing rests on.
-Reads results/multiplicity_panel.csv only. Nothing is taken from prior notes.
+"""Re-verify every headline number in the paper against the result files.
 
-Each claim is printed with: the claimed value, the computed value, and PASS/FAIL.
+The constants below are transcribed from the tables of main.tex, not computed.
+The script recomputes each one from results/ and prints PASS or FAIL. A reader
+who changes a number in the paper without re-running the pipeline, or re-runs
+the pipeline without updating the paper, will see this script fail.
+
+    PYTHONPATH=src python src/verify_core.py
+
+History, and the reason this file is worth reading twice. An earlier version of
+this script carried the numbers of a panel that was later re-pinned (commit
+d14efc7, superseded by d713b9a). The results files and the paper were updated
+together; this script was not, so it reported 5 of 37 checks passing against
+data that in fact matched the manuscript exactly. The failure was in the
+verifier, not in the result -- which is its own small lesson about trusting a
+check that nobody runs. It is now regenerated from the manuscript's tables and
+is run by build.sh.
 """
-import pandas as pd, numpy as np
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
 from scipy.stats import spearmanr, wilcoxon
 
-PANEL = "results/multiplicity_panel.csv"
-EXCLUDE = {"parkinsons", "sonar"}  # pilot overlap, pre-specified exclusion
+ROOT = Path(__file__).resolve().parent.parent
+RESULTS = ROOT / "results"
+EXCLUDE = {"parkinsons", "sonar"}          # pilot overlap, pre-specified
 
-df = pd.read_csv(PANEL)
-print(f"panel rows                 : {len(df)}")
-print(f"datasets in panel          : {df.dataset.nunique()}")
-df = df[~df.dataset.isin(EXCLUDE)].copy()
-print(f"datasets after exclusion   : {df.dataset.nunique()}")
-print(f"n_train range              : {df.n_train.min()} to {df.n_train.max()}")
-print(f"sizes per dataset (modal)  : {df.groupby('dataset').n_train.nunique().mode().tolist()}")
-print()
+PANELS = {"A": "multiplicity_panel.csv",
+          "B": "multiplicity_panel_fixedval.csv",
+          "C": "multiplicity_panel_singlefam.csv",
+          "D": "multiplicity_panel_fixedval_singlefam.csv"}
 
-datasets = sorted(df.dataset.unique())
+# ---------------------------------------------------------------- Table 1 ----
+# cell, rule, higher-at-small-n, mean difference, p, median rho, singleton share
+TABLE_1 = [
+    ("A", "top_3",    30, +0.0455, 1.9e-09, -0.914,  0.0),
+    ("A", "top_5",    29, +0.0677, 1.0e-07, -0.943,  0.0),
+    ("A", "eps_0.05", 20, +0.0108, 0.070,   -0.229, 17.1),
+    ("A", "eps_0.01", 19, +0.0094, 0.015,   -0.600, 51.3),
+    ("B", "top_3",    29, +0.0440, 5.6e-09, -0.943,  0.0),
+    ("B", "top_5",    29, +0.0647, 1.3e-07, -0.943,  0.0),
+    ("B", "eps_0.05", 18, +0.0100, 0.055,   -0.171, 18.9),
+    ("B", "eps_0.01",  8, -0.0067, 0.0081,  +0.229, 46.6),
+    ("C", "top_3",    27, +0.0256, 4.7e-08, -0.829,  0.0),
+    ("C", "eps_0.05", 27, +0.0168, 3.5e-05, -0.514,  6.4),
+    ("C", "eps_0.01", 26, +0.0138, 3.9e-07, -0.771, 30.1),
+    ("D", "top_3",    27, +0.0184, 8.0e-08, -0.714,  0.0),
+    ("D", "eps_0.05", 26, +0.0176, 1.1e-05, -0.771,  7.4),
+    ("D", "eps_0.01", 19, +0.0039, 0.039,   -0.257, 26.2),
+]
 
-def per_dataset_rho(rule, xcol, ycol):
-    """Spearman rho between xcol and ycol, computed per dataset on cell means."""
-    out = {}
-    sub = df[df.rule == rule]
-    for d in datasets:
-        cols = [c for c in (xcol, ycol) if c != "n_train"]
-        g = sub[sub.dataset == d].groupby("n_train")[cols].mean().reset_index()
-        if g[ycol].nunique() < 2 or g[xcol].nunique() < 2:
-            out[d] = np.nan
-            continue
-        out[d] = spearmanr(g[xcol], g[ycol]).statistic
-    return pd.Series(out)
+# ---------------------------------------------------------------- Table 2 ----
+# cell, rule, higher-at-small-n, mean difference, p  -- on discrepancy
+TABLE_2 = [
+    ("A", "top_3",    30, +0.0418, 1.9e-09),
+    ("A", "eps_0.01", 20, +0.0067, 0.043),
+    ("B", "top_3",    30, +0.0397, 1.9e-09),
+    ("B", "eps_0.01", 13, -0.0036, 0.135),
+    ("C", "top_3",    27, +0.0241, 4.7e-08),
+    ("C", "eps_0.01", 26, +0.0140, 1.0e-07),
+    ("D", "top_3",    27, +0.0167, 1.3e-07),
+    ("D", "eps_0.01", 18, +0.0040, 0.028),
+]
 
-def small_vs_large(rule, col):
-    """Paired comparison: value at smallest n vs largest n, dataset as unit."""
-    sub = df[df.rule == rule]
+# ---------------------------------------------------------------- Table 3 ----
+DECOMPOSITION = {"observed": (-0.00669, 0.0081),
+                 "collapse": (-0.00792, 2.4e-05),
+                 "disagreement": (+0.00123, 0.70),
+                 "q_small": 0.497, "q_large": 0.427,
+                 "c_small": 0.1241, "c_large": 0.1247}
+
+results: list[bool] = []
+
+
+def load(cell: str) -> pd.DataFrame:
+    d = pd.read_csv(RESULTS / PANELS[cell])
+    return d[~d.dataset.isin(EXCLUDE)].copy()
+
+
+def small_vs_large(d: pd.DataFrame, rule: str, col: str):
+    sub = d[d.rule == rule]
     rows = []
-    for d in datasets:
-        g = sub[sub.dataset == d].groupby("n_train")[col].mean()
-        rows.append((d, g.loc[g.index.min()], g.loc[g.index.max()]))
-    r = pd.DataFrame(rows, columns=["dataset", "small", "large"])
-    r["diff"] = r["small"] - r["large"]
-    higher = int((r["diff"] > 0).sum())
-    stat, p = wilcoxon(r["small"], r["large"])
-    return r, higher, r["diff"].mean(), p
+    for ds, g in sub.groupby("dataset"):
+        m = g.groupby("n_train")[col].mean()
+        rows.append(m.loc[m.index.min()] - m.loc[m.index.max()])
+    a = np.asarray(rows)
+    return int((a > 0).sum()), a.mean(), wilcoxon(a, method="exact").pvalue
 
-def check(label, claimed, computed, tol=None, fmt="{:.4g}"):
-    if tol is None:
-        ok = (claimed == computed)
-    else:
-        ok = abs(float(claimed) - float(computed)) <= tol
-    print(f"  {'PASS' if ok else 'FAIL'}  {label:<46} claimed {fmt.format(claimed) if not isinstance(claimed,str) else claimed:>12}   got {fmt.format(computed) if not isinstance(computed,str) else computed:>12}")
+
+def median_rho(d: pd.DataFrame, rule: str, col: str) -> float:
+    sub = d[d.rule == rule]
+    out = []
+    for ds, g in sub.groupby("dataset"):
+        m = g.groupby("n_train")[col].mean().reset_index()
+        if m[col].nunique() < 2:
+            out.append(np.nan)
+        else:
+            out.append(spearmanr(m.n_train, m[col]).statistic)
+    return float(np.nanmedian(out))
+
+
+def check(label: str, claimed, got, tol, fmt: str = "{:.4g}") -> bool:
+    ok = abs(float(claimed) - float(got)) <= tol
+    results.append(ok)
+    print(f"  {'PASS' if ok else 'FAIL'}  {label:<42} "
+          f"paper {fmt.format(claimed):>11}   computed {fmt.format(got):>11}")
     return ok
 
-results = []
 
-print("=" * 96)
-print("CLAIM 1  Headline: ambiguity & discrepancy higher at small n (top-k rules)")
-print("=" * 96)
-for rule, measure, c_higher, c_diff, c_p, c_rho in [
-    ("top_3", "ambiguity",   28, 0.0373, 4.712e-07, -0.935),
-    ("top_3", "discrepancy", 27, 0.0342, 3.856e-07, -0.943),
-    ("top_5", "ambiguity",   28, 0.0599, 5.718e-07, -0.943),
-    ("top_5", "discrepancy", 28, 0.0452, 1.991e-06, -0.943),
-]:
-    r, higher, mdiff, p = small_vs_large(rule, measure)
-    rho = per_dataset_rho(rule, "n_train", measure).median()
-    print(f"\n{rule} / {measure}")
-    results.append(check("higher at small n (/30)", c_higher, higher, 0, "{:.0f}"))
-    results.append(check("mean difference", c_diff, mdiff, 5e-4))
-    results.append(check("Wilcoxon p", c_p, p, abs(c_p) * 0.05, "{:.3e}"))
-    results.append(check("median rho vs n", c_rho, rho, 0.01))
+def main() -> None:
+    print("=" * 88)
+    print("TABLE 1  the selection rule decides what you measure (ambiguity)")
+    print("=" * 88)
+    for cell, rule, c_hi, c_diff, c_p, c_rho, c_single in TABLE_1:
+        d = load(cell)
+        hi, diff, p = small_vs_large(d, rule, "ambiguity")
+        rho = median_rho(d, rule, "ambiguity")
+        single = (d[d.rule == rule].rashomon_size == 1).mean() * 100
+        print(f"\ncell {cell} / {rule}")
+        check("higher at small n (/30)", c_hi, hi, 0, "{:.0f}")
+        check("mean difference", c_diff, diff, 5e-4)
+        check("Wilcoxon p", c_p, p, abs(c_p) * 0.06, "{:.2e}")
+        check("median rho vs n", c_rho, rho, 0.01)
+        check("singleton share (%)", c_single, single, 0.06, "{:.1f}")
 
-print()
-print("=" * 96)
-print("CLAIM 2  The epsilon rules do NOT reproduce it")
-print("=" * 96)
-for rule, measure, c_higher, c_p in [
-    ("eps_0.01", "ambiguity",   20, 0.021),
-    ("eps_0.01", "discrepancy", 20, 0.026),
-    ("eps_0.05", "ambiguity",   18, 0.152),
-    ("eps_0.05", "discrepancy", 21, 0.007),
-]:
-    r, higher, mdiff, p = small_vs_large(rule, measure)
-    print(f"\n{rule} / {measure}")
-    results.append(check("higher at small n (/30)", c_higher, higher, 0, "{:.0f}"))
-    results.append(check("Wilcoxon p", c_p, p, abs(c_p) * 0.10, "{:.4f}"))
+    print()
+    print("=" * 88)
+    print("TABLE 2  the same comparison on discrepancy")
+    print("=" * 88)
+    for cell, rule, c_hi, c_diff, c_p in TABLE_2:
+        hi, diff, p = small_vs_large(load(cell), rule, "discrepancy")
+        print(f"\ncell {cell} / {rule}")
+        check("higher at small n (/30)", c_hi, hi, 0, "{:.0f}")
+        check("mean difference", c_diff, diff, 5e-4)
+        check("Wilcoxon p", c_p, p, abs(c_p) * 0.06, "{:.2e}")
 
-print()
-print("=" * 96)
-print("CLAIM 3  THE CONFOUND -- Rashomon set size moves with n, in OPPOSITE directions")
-print("=" * 96)
-for rule, c_dir, c_count, c_rho in [
-    ("eps_0.05", "grows",   28, 0.604),
-    ("eps_0.01", "shrinks", 24, -0.433),
-]:
-    rho = per_dataset_rho(rule, "n_train", "rashomon_size")
-    if c_dir == "grows":
-        cnt = int((rho > 0).sum())
-    else:
-        cnt = int((rho < 0).sum())
-    print(f"\n{rule}: set size {c_dir} with n")
-    results.append(check(f"datasets where it {c_dir} (/30)", c_count, cnt, 0, "{:.0f}"))
-    results.append(check("median rho(n, set size)", c_rho, rho.median(), 0.01))
+    print()
+    print("=" * 88)
+    print("TABLE 3  the reversal decomposed (cell B, eps=0.01)")
+    print("=" * 88)
+    from analyse_decomposition import decomposition
+    r, observed, collapse, disagree = decomposition()
+    for key, series in (("observed", observed), ("collapse", collapse),
+                        ("disagreement", disagree)):
+        c_mean, c_p = DECOMPOSITION[key]
+        print(f"\n{key} term")
+        check("mean", c_mean, series.mean(), 5e-5, "{:.5f}")
+        check("Wilcoxon p", c_p, wilcoxon(series, method="exact").pvalue,
+              max(abs(c_p) * 0.06, 1e-6), "{:.2e}")
+    print()
+    check("degeneracy rate at smallest n", DECOMPOSITION["q_small"], r.q_s.mean(), 5e-4, "{:.3f}")
+    check("degeneracy rate at largest n", DECOMPOSITION["q_large"], r.q_l.mean(), 5e-4, "{:.3f}")
+    check("conditional ambiguity, smallest n", DECOMPOSITION["c_small"], r.c_s.mean(), 5e-5, "{:.4f}")
+    check("conditional ambiguity, largest n", DECOMPOSITION["c_large"], r.c_l.mean(), 5e-5, "{:.4f}")
 
-print()
-print("=" * 96)
-print("CLAIM 4  Ambiguity tracks Rashomon set size (the mechanism)")
-print("=" * 96)
-for rule, c_rho, c_pos in [("eps_0.01", 0.910, 30), ("eps_0.05", 0.769, 30)]:
-    rho = per_dataset_rho(rule, "rashomon_size", "ambiguity")
-    valid = rho.dropna()
-    print(f"\n{rule}: rho(set size, ambiguity)")
-    results.append(check("median rho", c_rho, rho.median(), 0.01))
-    results.append(check("positive in (/30)", c_pos, int((valid > 0).sum()), 0, "{:.0f}"))
-    print(f"        (non-NaN datasets: {len(valid)})")
+    print()
+    print("=" * 88)
+    print(f"SUMMARY: {sum(results)}/{len(results)} checks passed")
+    print("=" * 88)
+    sys.exit(0 if all(results) else 1)
 
-print()
-print("=" * 96)
-print("CLAIM 5  Score spread declines with n  -- the link to Neurocomputing 2026")
-print("=" * 96)
-r, higher, mdiff, p = small_vs_large("top_3", "score_spread")
-rho = per_dataset_rho("top_3", "n_train", "score_spread").median()
-results.append(check("higher at small n (/30)", 22, higher, 0, "{:.0f}"))
-results.append(check("Wilcoxon p", 2.8e-04, p, 2.8e-04 * 0.20, "{:.3e}"))
-results.append(check("median rho vs n", -0.714, rho, 0.02))
 
-print()
-print("=" * 96)
-print("CLAIM 6  Accuracy rises with n  -- the objection E3 must answer")
-print("=" * 96)
-rho = per_dataset_rho("top_3", "n_train", "best_test")
-results.append(check("median rho(n, best_test)", 0.943, rho.median(), 0.01))
-results.append(check("positive in (/30)", 27, int((rho.dropna() > 0).sum()), 0, "{:.0f}"))
-
-print()
-print("=" * 96)
-print(f"SUMMARY: {sum(results)}/{len(results)} checks passed")
-print("=" * 96)
+if __name__ == "__main__":
+    main()

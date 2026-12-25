@@ -107,7 +107,7 @@ Nothing in the observational study depends on E3:
    cell 27/30, p = 8.0e-08, 0.018 absolute, ~24% relative.
 2. Not selection noise (V), not architectural (E4).
 3. **The ε-ball rule reports a significant effect in the wrong direction** on
-   identical fits, driven by singleton near-optimal sets in 47% of cells;
+   identical fits, driven by singleton near-optimal sets in 46.6% of cells;
    significance tracks the degeneracy rate rather than the effect.
 4. Reproducibility defect found in our own pipeline, fixed, disclosed, with
    evidence that conclusions were unchanged across a 43,680-cell perturbation.

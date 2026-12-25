@@ -61,7 +61,7 @@ def main() -> None:
                 print(f"{rule:<8}{'not computable':>9}")
                 continue
             diff = j.amb_l_lab - j.amb_l_fea
-            _, p = wilcoxon(j.amb_l_lab, j.amb_l_fea)
+            _, p = wilcoxon(j.amb_l_lab, j.amb_l_fea, method="exact")
             acc = (j.acc_l_lab - j.acc_l_fea).mean()
             tacc = (j.test_l_lab - j.test_l_fea).mean()
             print(f"{rule:<8}{len(j):>9}{int((diff > 0).sum()):>10}/{len(j):<3}"

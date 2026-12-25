@@ -115,7 +115,7 @@ def main() -> None:
             if np.allclose(d, 0):
                 print(f"  {label:14s} all differences zero")
                 continue
-            stat, p = wilcoxon(e[a], e[b])
+            stat, p = wilcoxon(e[a], e[b], method="exact")
             direction = "higher" if d.mean() > 0 else "lower"
             print(f"  {label:14s} small-n {direction} by "
                   f"{abs(d.mean()):.3f} on average, Wilcoxon p = {p:.4f} "

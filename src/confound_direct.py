@@ -88,7 +88,7 @@ for rule in ["eps_0.01", "eps_0.05", "top_3", "top_5"]:
         print(f"{rule:<10}{len(rhos):>8}{'--':>14}{'--':>13}{'too few strata':>14}")
         continue
     try:
-        p = wilcoxon(rhos).pvalue
+        p = wilcoxon(rhos, method="exact").pvalue
     except Exception:
         p = np.nan
     print(f"{rule:<10}{len(rhos):>8}{rhos.median():>14.4f}{int((rhos < 0).sum()):>9}/{len(rhos):<3}{p:>14.3e}")

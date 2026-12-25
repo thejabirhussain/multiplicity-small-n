@@ -48,7 +48,7 @@ def small_vs_large(sub: pd.DataFrame, col: str = "ambiguity"):
     diff = r["small"] - r["large"]
     if diff.abs().sum() == 0:
         return None
-    _, p = wilcoxon(r["small"], r["large"])
+    _, p = wilcoxon(r["small"], r["large"], method="exact")
     return dict(n=len(r), higher=int((diff > 0).sum()), mean=diff.mean(),
                 p=p, lost=lost)
 

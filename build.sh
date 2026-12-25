@@ -23,6 +23,8 @@ if [ -d .venv ]; then
   source .venv/bin/activate
   PYTHONPATH=src python src/figures.py
   PYTHONPATH=src python src/make_appendix.py
+  # Refuse to build a PDF whose tables disagree with the result files.
+  PYTHONPATH=src python src/verify_core.py
 fi
 
 build () {
