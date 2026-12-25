@@ -73,6 +73,23 @@ DECOMPOSITION = {"observed": (-0.00669, 0.0081),
                  "q_small": 0.497, "q_large": 0.427,
                  "c_small": 0.1241, "c_large": 0.1247}
 
+# ---------------------------------------------------------------- Table 4 ----
+# cell, rule, q small, q large, collapse term, disagreement term, observed
+TABLE_4 = [
+    ("A", "eps_0.01", 0.501, 0.497, -0.0008, +0.0102, +0.0094),
+    ("A", "eps_0.05", 0.200, 0.153, -0.0105, +0.0213, +0.0108),
+    ("B", "eps_0.01", 0.497, 0.427, -0.0079, +0.0012, -0.0067),
+    ("B", "eps_0.05", 0.204, 0.167, -0.0075, +0.0175, +0.0100),
+    ("C", "eps_0.01", 0.298, 0.271, -0.0007, +0.0146, +0.0138),
+    ("C", "eps_0.05", 0.094, 0.045, -0.0056, +0.0224, +0.0168),
+    ("D", "eps_0.01", 0.299, 0.216, -0.0045, +0.0084, +0.0039),
+    ("D", "eps_0.05", 0.097, 0.059, -0.0038, +0.0214, +0.0176),
+]
+
+# The claim Section 6 makes about Table 4, which is what a reader will quote.
+COLLAPSE_NEGATIVE_IN = 8
+COLLAPSE_SIGNIFICANT_IN = 6
+
 results: list[bool] = []
 
 
@@ -156,6 +173,28 @@ def main() -> None:
     check("degeneracy rate at largest n", DECOMPOSITION["q_large"], r.q_l.mean(), 5e-4, "{:.3f}")
     check("conditional ambiguity, smallest n", DECOMPOSITION["c_small"], r.c_s.mean(), 5e-5, "{:.4f}")
     check("conditional ambiguity, largest n", DECOMPOSITION["c_large"], r.c_l.mean(), 5e-5, "{:.4f}")
+
+    print()
+    print("=" * 88)
+    print("TABLE 4  the same split in every cell, at both tolerances")
+    print("=" * 88)
+    from analyse_decomposition import decomposition_all
+    t = decomposition_all()
+    cellname = {"A": "A base", "B": "B fixed val.",
+                "C": "C single fam.", "D": "D both"}
+    for cell, rule, c_qs, c_ql, c_coll, c_dis, c_obs in TABLE_4:
+        row = t[(t.cell == cellname[cell]) & (t.rule == rule)].iloc[0]
+        print(f"\ncell {cell} / {rule}")
+        check("degeneracy rate, smallest n", c_qs, row.q_s, 5e-4, "{:.3f}")
+        check("degeneracy rate, largest n", c_ql, row.q_l, 5e-4, "{:.3f}")
+        check("collapse term", c_coll, row.collapse, 5e-5, "{:.4f}")
+        check("disagreement term", c_dis, row.disagree, 5e-5, "{:.4f}")
+        check("observed difference", c_obs, row.observed, 5e-5, "{:.4f}")
+    print("\nthe claim Section 6 makes about this table")
+    check("collapse term negative in (/8)", COLLAPSE_NEGATIVE_IN,
+          int((t.collapse < 0).sum()), 0, "{:.0f}")
+    check("collapse term significant in (/8)", COLLAPSE_SIGNIFICANT_IN,
+          int((t.p_collapse < 0.05).sum()), 0, "{:.0f}")
 
     print()
     print("=" * 88)

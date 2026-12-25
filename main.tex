@@ -57,8 +57,9 @@ picking a set of near-optimal models and counting how often they conflict. We
 show that two choices outside the data change what that measurement reports.
 
 First, the selection rule. On identical model fits across 30 public tabular
-datasets, a fixed-size top-$k$ rule finds ambiguity higher at the smallest
-training size than at the largest in 29 of 30 ($p = 5.6\times10^{-9}$), while
+datasets, with the validation set held at a fixed size, a top-$k$ rule finds
+ambiguity higher at the smallest training size than at the largest in 29 of 30
+($p = 5.6\times10^{-9}$), while
 the $\epsilon$-ball rule standard in this literature reports, at
 $\epsilon = 0.01$, a significant effect in the \emph{opposite} direction
 (22 of 30, $p = 0.0081$). That reversal appears in one of the four
@@ -69,8 +70,12 @@ model in 46.6\% of cells in that configuration, where ambiguity is zero by
 arithmetic and not by agreement. Mean ambiguity factorises exactly into the
 collapse rate and the disagreement measured when the set does not collapse, and
 the reversal is entirely the first term ($-0.0079$, $p = 2.4\times10^{-5}$)
-while the second is null ($+0.0012$, $p = 0.70$). Excluding the collapsed cells
-removes the reversal ($p = 0.935$) and turns two non-significant results into
+while the second is null ($+0.0012$, $p = 0.70$). Repeating that split in all
+eight configurations shows the bias is general even though the reversal is not:
+the collapse term is negative in 8 of 8 and significant in 6, so the rule
+understates multiplicity at small $n$ everywhere we looked, and reverses the
+sign only where the real effect is small. Excluding the collapsed cells removes
+the reversal ($p = 0.935$) and turns two non-significant results into
 $p < 10^{-4}$.
 
 Second, the cause of the error. We degrade large training sets until their
@@ -83,9 +88,9 @@ is therefore not a function of accuracy, and the common objection that
 small-sample multiplicity is ``just'' low accuracy does not hold.
 
 The motivating observation --- that ambiguity declines as training sets grow ---
-holds in all 30 datasets under top-3 ($p = 1.9\times10^{-9}$) and survives both
-a fixed validation split and restriction to one model family (27 of 30,
-$p = 8.0\times10^{-8}$), but we do not claim it causally: the
+holds in all 30 datasets under top-3 in the base configuration
+($p = 1.9\times10^{-9}$) and survives both a fixed validation split and
+restriction to one model family (27 of 30, $p = 8.0\times10^{-8}$), but we do not claim it causally: the
 interventional design cannot separate sample size from the degradation used to
 match accuracy. We also report and diagnose two reproducibility defects in our
 own work: one in the pipeline, and one in the script written to check the
@@ -169,7 +174,11 @@ normally reported alongside the figure it moves.
       disagreement measured on the cells that did not collapse, the two can be
       separated without conditioning on anything: the reversal is entirely the
       collapse term ($-0.0079$, $p = 2.4\times10^{-5}$) and the disagreement
-      term is null ($+0.0012$, $p = 0.70$). Excluding the collapsed cells agrees
+      term is null ($+0.0012$, $p = 0.70$). Run in all eight configurations, the
+      collapse term is negative in 8 of 8 and significant in 6, so the bias is
+      present throughout and only its size relative to the real effect decides
+      whether a sign flips; what decides that size is how fast the collapse rate
+      changes with $n$, not how high it is. Excluding the collapsed cells agrees
       ($p=0.0081 \rightarrow p=0.935$) and recovers two non-significant results
       at $p < 10^{-4}$. What the figure reports is then partly set occupancy and
       not disagreement (Section~\ref{sec:why}).
@@ -397,14 +406,21 @@ Section~\ref{sec:why} requires:
 validation set of twenty points takes few distinct values, and this bears
 directly on what an $\epsilon$-ball can resolve. Across 17{,}980 cells of the
 fixed-validation configuration, the twelve models occupy a median of six
-distinct validation scores; a median of two models are tied exactly for best
-(mean 2.72); and the gap between the best and second-best score has median
-$0.0000$ and exceeds $0.01$ in only 46.6\% of cells. For most cells, therefore,
-$\epsilon = 0.01$ is smaller than the distance to the next attainable score,
-and the selected set is the set of exact ties. This is the proximate cause of
-the collapse in Section~\ref{sec:why}. It also suggests, wrongly, that a
-continuous score would fix the collapse; Section~\ref{sec:rules} shows
-otherwise.
+distinct validation scores, and a median of two models are tied exactly for
+best (mean 2.72). The gap between the best and second-best score has median
+$0.0000$: in most cells the runner-up is not separated from the winner at all,
+and $\epsilon = 0.01$ admits it along with every other tie.
+
+This also gives the degeneracy rate of Section~\ref{sec:why} a second, exact
+description. A model is kept when its score is within $\epsilon$ of the best, so
+the selected set is a singleton precisely when the gap to the second-best score
+exceeds $\epsilon$. The two events are the same event, and the degeneracy rate
+is the share of cells in which no second model lies within $\epsilon$ of the
+winner: 46.6\% at $\epsilon=0.01$ in this configuration, which is why
+Table~\ref{tab:rule} reports that figure. What an $\epsilon$-ball resolves at
+this validation size is therefore the tie structure of a coarse metric, not a
+neighbourhood of near-optimal models. That suggests, wrongly, that a continuous
+score would fix the collapse; Section~\ref{sec:rules} shows otherwise.
 
 We also record, per cell, the size of the selected set, the number of distinct
 model families within it, the validation accuracy of the best model, the mean
@@ -555,10 +571,10 @@ as the primary outcome and stated that no adjustment would be made across the
 four cells. We keep that, and additionally report Holm-adjusted $p$-values over
 all sixteen tests of the factorial so that a reader can apply the stricter
 standard. The primary outcome survives it in every cell
-($\le 1.7\times10^{-5}$), as does the reversal ($0.0081 \rightarrow 0.041$).
-Three of the eight $\epsilon$-rows do not: cell A at $\epsilon=0.01$
+($\le 1.1\times10^{-6}$), as does the reversal ($0.0081 \rightarrow 0.041$).
+Four of the eight $\epsilon$-rows do not: cell A at $\epsilon=0.01$
 ($0.016 \rightarrow 0.062$), cell D at $\epsilon=0.01$
-($0.039 \rightarrow 0.117$) and both $\epsilon=0.05$ rows in cells A and B,
+($0.039 \rightarrow 0.116$), and the $\epsilon=0.05$ rows in cells A and B,
 which were already non-significant. We draw no conclusion from those rows that
 depends on their significance.
 
@@ -808,18 +824,73 @@ with $|R|=1$ conditions on a quantity determined after the data were drawn, and
 a reader may reasonably ask whether the conditioning is itself selective. The
 decomposition conditions on nothing, and it agrees with the exclusion.
 
-\paragraph{Significance also varies with the collapse rate across the four
-cells.} Read the $\epsilon=0.05$ rows of Table~\ref{tab:rule}. In A and B,
-where 17--19\% of cells are degenerate, the rule finds nothing. In C and D,
-where 6--7\% are, it finds the effect at $3.5\times10^{-5}$ and
-$1.1\times10^{-5}$ --- on data where the top-3 effect is \emph{smaller}, not
-larger. This is four observations and we do not want more weight placed on it
-than four observations carry; the per-dataset version, correlating a dataset's
-own degeneracy rate with the gap between the $\epsilon$-rule and top-3 on the
-same fits, is negative in all eight configurations but individually significant
-in one ($\rho$ from $-0.04$ to $-0.57$). The decomposition above is the
-quantitative claim; this paragraph is a consistent pattern, not a second
-result.
+\paragraph{The bias is in every configuration; only the reversal is rare.} The
+split costs nothing to repeat, so Table~\ref{tab:decomp-all} repeats it for all
+four cells at both tolerances. Three things follow, and they are stronger than
+the existence result of Section~\ref{sec:rule}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{The same decomposition in every cell and at both tolerances. Dataset as
+the unit, 30 datasets. $\Delta q$ is the change in the degeneracy rate from the
+smallest to the largest training size. The collapse term is negative
+everywhere: wherever the set collapses less often at larger $n$, the measurement
+is pushed toward finding less multiplicity at small $n$ than there is.
+Produced by \texttt{src/analyse\_decomposition.py}.}
+\label{tab:decomp-all}
+\begin{tabular}{llrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Degeneracy rate $q$} & \multicolumn{3}{c}{Contribution to the observed difference} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Cell & Rule & small $\rightarrow$ large $n$ & $\Delta q$ & Collapse & Disagreement & Observed \\
+\midrule
+A base       & $\epsilon=0.01$ & $0.501 \rightarrow 0.497$ & $-0.004$ & $-0.0008^{\ \ }$ & $+0.0102^{*}$ & $+0.0094$ \\
+             & $\epsilon=0.05$ & $0.200 \rightarrow 0.153$ & $-0.048$ & $-0.0105^{*}$ & $+0.0213^{*}$ & $+0.0108$ \\
+\midrule
+B fixed val. & $\epsilon=0.01$ & $0.497 \rightarrow 0.427$ & $\mathbf{-0.071}$ & $\mathbf{-0.0079^{*}}$ & $+0.0012^{\ \ }$ & $\mathbf{-0.0067}$ \\
+             & $\epsilon=0.05$ & $0.204 \rightarrow 0.167$ & $-0.038$ & $-0.0075^{*}$ & $+0.0175^{*}$ & $+0.0100$ \\
+\midrule
+C single fam.& $\epsilon=0.01$ & $0.298 \rightarrow 0.271$ & $-0.027$ & $-0.0007^{\ \ }$ & $+0.0146^{*}$ & $+0.0138$ \\
+             & $\epsilon=0.05$ & $0.094 \rightarrow 0.045$ & $-0.049$ & $-0.0056^{*}$ & $+0.0224^{*}$ & $+0.0168$ \\
+\midrule
+D both       & $\epsilon=0.01$ & $0.299 \rightarrow 0.216$ & $-0.083$ & $-0.0045^{*}$ & $+0.0084^{*}$ & $+0.0039$ \\
+             & $\epsilon=0.05$ & $0.097 \rightarrow 0.059$ & $-0.037$ & $-0.0038^{*}$ & $+0.0214^{*}$ & $+0.0176$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize $^{*}$ Wilcoxon signed-rank $p < 0.05$ for that term.
+Unmarked: cell A $\epsilon=0.01$ collapse $p=0.67$, cell C $\epsilon=0.01$
+collapse $p=0.35$, cell B $\epsilon=0.01$ disagreement $p=0.70$.}
+\end{table}
+
+First, \textbf{the collapse term is negative in all eight configurations and
+significant in six}. It is not a feature of the one cell in which the sign
+flipped. In every configuration we ran, the $\epsilon$-ball's falling collapse
+rate pushes the measurement toward reporting \emph{less} multiplicity at small
+$n$ than the same fits show under a fixed-size rule, and in six of eight the
+push is larger than chance.
+
+Second, \textbf{what decides a reversal is how fast the collapse rate changes,
+not how high it is}. Cell A at $\epsilon=0.01$ has the highest degeneracy rate
+in the study, 50.1\%, and does not reverse: its collapse rate is almost
+constant in $n$ ($\Delta q = -0.004$), so the term it contributes is $-0.0008$
+and not significant, and a disagreement term of $+0.0102$ carries the result.
+Cell B at the same tolerance sits at a \emph{lower} level, 49.7\%, and reverses,
+because its rate falls by seven points across the size range. A reader who
+checks only the share of degenerate cells is reading the wrong number; the
+quantity that biases a comparison is the difference in that share between the
+conditions being compared.
+
+Third, \textbf{the reversal needs the real effect to be small as well}. Cell B
+at $\epsilon=0.01$ is the one configuration where a large $\Delta q$ coincides
+with a disagreement term that is null. Cell D has an even larger $\Delta q$
+($-0.083$) and a significant collapse term, and still does not reverse: there
+the collapse term removes 54\% of a genuine $+0.0084$, leaving $+0.0039$. A
+reversal is the case a reader can see. Cell D is the case a reader cannot: the
+published difference is real, has the right sign, and is roughly half the size
+the same fits support under a rule that holds the set open.
 
 \paragraph{Removing the degenerate cells restores the result, and removes the
 reversal.} If collapse is the cause, excluding the cells where it happened
@@ -1041,7 +1112,7 @@ $+0.0184$ unmatched. About four fifths of the effect survives holding the
 aggregate quantity fixed.
 
 % ===========================================================================
-\section{Four rules that put a floor under the set}
+\section{Eight alternative rules, and which of them hold the set open}
 \label{sec:rules}
 
 The diagnosis in Section~\ref{sec:why} implies its own remedy: a selection rule
@@ -1211,9 +1282,11 @@ invariance and all that the evidence here supports.
 \item \textbf{The reversal is one configuration of eight, and one measure of
       two.} It appears at $\epsilon=0.01$ with the validation set fixed, is not
       significant on discrepancy, and is not significant when selection uses a
-      continuous score (Section~\ref{sec:rules}). The existence claim is
-      supported and the mechanism is identified; the frequency with which this
-      occurs in practice is not something our design can estimate.
+      continuous score (Section~\ref{sec:rules}). The underlying bias is more
+      general --- the collapse term is negative in all eight configurations
+      (Table~\ref{tab:decomp-all}) --- but a sign reversal needs that bias to
+      exceed a real effect, and how often those two conditions meet in practice
+      is not something our design can estimate.
 \item \textbf{The collapse is inseparable from the granularity of the selection
       metric.} At twenty validation points, balanced accuracy takes a median of
       six distinct values across twelve models, so $\epsilon=0.01$ usually
@@ -1236,7 +1309,9 @@ significantly, because the $\epsilon$-set collapses to a single model in up to
 half of all cells and the rate of collapse depends on the variable under study.
 Mean ambiguity factorises exactly into that collapse rate and the disagreement
 measured when the set does not collapse, and the whole of the reversal is the
-first term. A tolerance that admits a variable number of models cannot be used
+first term. That term is negative in all eight configurations we ran. The
+reversal is the rare case; the ordinary case is a real effect quietly reduced,
+which no reader of the published figure could detect. A tolerance that admits a variable number of models cannot be used
 to compare disagreement across conditions, and the diagnostic --- the share of
 cells holding one model --- is free to compute and is almost never reported.
 The repair is also cheap. A tolerance set from the standard error of the best

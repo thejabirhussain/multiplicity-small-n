@@ -54,6 +54,15 @@ def paired(d: pd.DataFrame, rule: str, col: str):
 
 
 def decomposition(cell: str = "B fixed val.", rule: str = "eps_0.01"):
+    """Split the size difference in mean ambiguity into its two exact parts.
+
+    Mean ambiguity over a (dataset, size) group is (1 - q) * c, with q the share
+    of cells whose selected set held one model and c the ambiguity over the rest.
+    The difference between the smallest and largest size therefore splits into a
+    term carried by the change in q and a term carried by the change in c, both
+    evaluated at the midpoint so that they sum to the observed difference up to a
+    vanishing interaction. Nothing is excluded and nothing is matched.
+    """
     d = load(cell); d = d[d.rule == rule]
     rows = []
     for _, g in d.groupby("dataset"):
@@ -73,6 +82,29 @@ def decomposition(cell: str = "B fixed val.", rule: str = "eps_0.01"):
     return r, observed, collapse, disagree
 
 
+def decomposition_all():
+    """Table 4: the same split for every cell and every epsilon.
+
+    The point of running it everywhere is that the collapse term is negative in
+    all eight configurations, so the bias has a fixed direction; whether it
+    reverses the sign of the reported difference depends on how large the
+    disagreement term happens to be.
+    """
+    out = []
+    for cell in CELLS:
+        for rule in ("eps_0.01", "eps_0.05"):
+            r, obs, coll, dis = decomposition(cell, rule)
+            out.append({
+                "cell": cell, "rule": rule, "n": len(r),
+                "q_s": r.q_s.mean(), "q_l": r.q_l.mean(),
+                "dq": r.q_l.mean() - r.q_s.mean(),
+                "collapse": coll.mean(), "p_collapse": wilcoxon(coll, method='exact').pvalue,
+                "disagree": dis.mean(), "p_disagree": wilcoxon(dis, method='exact').pvalue,
+                "observed": obs.mean(), "p_observed": wilcoxon(obs, method='exact').pvalue,
+            })
+    return pd.DataFrame(out)
+
+
 def main() -> None:
     r, observed, collapse, disagree = decomposition()
     print("== decomposition: cell B, eps=0.01, %d datasets ==" % len(r))
@@ -82,6 +114,17 @@ def main() -> None:
     print(f"  {'residual':20s} {(observed - collapse - disagree).mean():+.5f}")
     print(f"  degeneracy rate       {r.q_s.mean():.3f} -> {r.q_l.mean():.3f}")
     print(f"  conditional ambiguity {r.c_s.mean():.4f} -> {r.c_l.mean():.4f}")
+
+    print("\n== the same split in every cell and at both tolerances ==")
+    t = decomposition_all()
+    print(f"  {'cell':14s} {'rule':9s} {'q small':>8s} {'q large':>8s} {'dq':>7s} "
+          f"{'collapse':>10s} {'p':>9s} {'disagree':>10s} {'p':>9s} {'observed':>10s}")
+    for _, x in t.iterrows():
+        print(f"  {x['cell']:14s} {x['rule']:9s} {x.q_s:8.3f} {x.q_l:8.3f} {x.dq:+7.3f} "
+              f"{x.collapse:+10.5f} {x.p_collapse:9.2g} {x.disagree:+10.5f} "
+              f"{x.p_disagree:9.2g} {x.observed:+10.5f}")
+    print(f"  collapse term negative in {int((t.collapse < 0).sum())}/{len(t)} configurations, "
+          f"significant in {int((t.p_collapse < 0.05).sum())}/{len(t)}")
 
     print("\n== ambiguity against n within a fixed selected-set size ==")
     d = load("B fixed val."); d = d[d.rule == "eps_0.01"]
